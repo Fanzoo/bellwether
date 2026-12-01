@@ -1,0 +1,5 @@
+# sit 2 of 3: sitting with a boot out in front.
+part body_sit 13 31
+part boot_sole 5 34
+part head 13 15
+part arm_hang 18 31

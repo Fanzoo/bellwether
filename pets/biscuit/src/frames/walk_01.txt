@@ -1,0 +1,7 @@
+# walk 1 of 4: a glide on the near skate.
+part leg_stride 16 29 flip
+part leg_stride 12 29
+part body 13 23
+part head 10 8
+part stick 2 28
+part arm_hold 7 26

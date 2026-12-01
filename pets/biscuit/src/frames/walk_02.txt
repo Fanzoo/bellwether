@@ -1,0 +1,9 @@
+# walk 2 of 4: gathering, up a pixel.
+part leg 18 28
+part leg 18 31
+part leg 15 29
+part leg 15 32
+part body 13 22
+part head 10 7
+part stick 3 28
+part arm_hold 8 25

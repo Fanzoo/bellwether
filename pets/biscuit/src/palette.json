@@ -1,0 +1,105 @@
+{
+  "comment": "Every colour biscuit uses (pets/SPEC.md). '.' is transparent. The helmet is drawn only in the three mask tones, which the strip recolours to the session colour.",
+  "colours": [
+    {
+      "char": "Q",
+      "hex": "#ffe27a",
+      "role": "star"
+    },
+    {
+      "char": "J",
+      "hex": "#b00f26",
+      "role": "jersey"
+    },
+    {
+      "char": "H",
+      "hex": "#7d0a1c",
+      "role": "jersey-dark"
+    },
+    {
+      "char": "P",
+      "hex": "#8e0d22",
+      "role": "pants"
+    },
+    {
+      "char": "1",
+      "hex": "#730073",
+      "role": "mask-dark"
+    },
+    {
+      "char": "2",
+      "hex": "#b300b3",
+      "role": "mask-mid"
+    },
+    {
+      "char": "3",
+      "hex": "#ff7aff",
+      "role": "mask-light"
+    },
+    {
+      "char": "o",
+      "hex": "#1e2620",
+      "role": "outline"
+    },
+    {
+      "char": "e",
+      "hex": "#ffffff",
+      "role": "eye"
+    },
+    {
+      "char": "W",
+      "hex": "#f7fbff",
+      "role": "linen"
+    },
+    {
+      "char": "a",
+      "hex": "#c9d6e2",
+      "role": "linen-shade"
+    },
+    {
+      "char": "q",
+      "hex": "#273342",
+      "role": "eye-dark"
+    },
+    {
+      "char": "p",
+      "hex": "#e8837e",
+      "role": "cheek"
+    },
+    {
+      "char": "R",
+      "hex": "#b74b4b",
+      "role": "ribbon"
+    },
+    {
+      "char": "k",
+      "hex": "#f6ccab",
+      "role": "skin"
+    },
+    {
+      "char": "j",
+      "hex": "#d8ab99",
+      "role": "skin-shade"
+    },
+    {
+      "char": "Y",
+      "hex": "#ffd24a",
+      "role": "brass"
+    },
+    {
+      "char": "x",
+      "hex": "#333945",
+      "role": "glove-skate"
+    },
+    {
+      "char": "N",
+      "hex": "#9aa3ad",
+      "role": "pretzel-light"
+    },
+    {
+      "char": "y",
+      "hex": "#c99a5c",
+      "role": "stick"
+    }
+  ]
+}

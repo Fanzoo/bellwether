@@ -1,0 +1,13 @@
+# alert 4 of 5: the shot, the puck away.
+part leg_front 14 31
+part leg_front 14 34
+part leg_front 22 27
+part leg_front 22 30
+part arm_up_left 6 20
+part arm_up_right 27 20
+part body_front 11 23
+part head_front_blink 10 7
+part stick 0 29
+part puck 1 25
+part bang 36 15
+part spray 8 35
