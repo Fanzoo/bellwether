@@ -1415,7 +1415,9 @@ mod tests {
         ob.pet_import_file(&f).unwrap();
         let pets = ob.pets(&Value::Null);
         let names: Vec<&str> = pets["list"].as_array().unwrap().iter().map(|p| p["name"].as_str().unwrap()).collect();
-        assert_eq!(names, ["bellwether", "brah", "bryan", "tiny"], "bundled first, in their fixed order");
+        let bundled = bellwether_brain::pets::BUNDLED;
+        assert_eq!(bundled[..3], ["bellwether", "brah", "bryan"]);
+        assert_eq!(names, [&bundled[..], &["tiny"]].concat(), "bundled first, in their fixed order");
         assert_eq!(pets["list"][1]["title"], "Aviator goose");
         assert_eq!(pets["list"][2]["title"], "Zombie aviator");
         assert_eq!(pets["list"][0]["kind"], "bundled");
@@ -1430,6 +1432,11 @@ mod tests {
         assert_eq!(merged.pointer("/pets/default").and_then(Value::as_str), Some("brah"), "the goose (M10b)");
         let merged = ob.pet_select("bryan", &merged).unwrap();
         assert_eq!(merged.pointer("/pets/default").and_then(Value::as_str), Some("bryan"), "the zombie");
+        let mut merged = merged;
+        for name in &bundled[3..] {
+            merged = ob.pet_select(name, &merged).unwrap();
+            assert_eq!(merged.pointer("/pets/default").and_then(Value::as_str), Some(*name));
+        }
         let merged = ob.pet_select("bellwether", &merged).unwrap();
         assert_eq!(merged.pointer("/pets/default").and_then(Value::as_str), Some("bellwether"));
         assert!(merged.pointer("/pets/animationMap/bellwether").is_none(), "a bundled pet brings its own map");

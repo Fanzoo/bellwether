@@ -147,7 +147,8 @@ test('review.html runs the player\'s own modules: the bundle exports what the pa
     sp.setBehaviour('walk', 0);
     const frames = new Set();
     const xs = new Set();
-    for (let t = 0; t < 3000; t += 16) {
+    // Long enough for the slowest bundled walk (170 ms a step) to take over 20 steps.
+    for (let t = 0; t < 4000; t += 16) {
       sp.tick(t);
       frames.add(sp.drawInfo(t).frame);
       xs.add(sp.drawInfo(t).x);
