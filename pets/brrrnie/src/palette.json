@@ -1,0 +1,75 @@
+{
+  "comment": "Every colour brrrnie uses (pets/SPEC.md). '.' is transparent. The top hat is drawn only in the three mask tones, which the strip recolours to the session colour.",
+  "colours": [
+    {
+      "char": "1",
+      "hex": "#730073",
+      "role": "mask-dark"
+    },
+    {
+      "char": "2",
+      "hex": "#b300b3",
+      "role": "mask-mid"
+    },
+    {
+      "char": "3",
+      "hex": "#ff7aff",
+      "role": "mask-light"
+    },
+    {
+      "char": "o",
+      "hex": "#1e2620",
+      "role": "outline"
+    },
+    {
+      "char": "e",
+      "hex": "#ffffff",
+      "role": "eye"
+    },
+    {
+      "char": "W",
+      "hex": "#f7fbff",
+      "role": "snow"
+    },
+    {
+      "char": "a",
+      "hex": "#d5e6f2",
+      "role": "snow-shade"
+    },
+    {
+      "char": "b",
+      "hex": "#a8b7cf",
+      "role": "snow-deep"
+    },
+    {
+      "char": "q",
+      "hex": "#273342",
+      "role": "coal"
+    },
+    {
+      "char": "r",
+      "hex": "#fc8a51",
+      "role": "carrot"
+    },
+    {
+      "char": "n",
+      "hex": "#75543c",
+      "role": "twig"
+    },
+    {
+      "char": "R",
+      "hex": "#b74b4b",
+      "role": "scarf"
+    },
+    {
+      "char": "D",
+      "hex": "#8f2430",
+      "role": "scarf-dark"
+    },
+    {
+      "char": "y",
+      "hex": "#ffe27a",
+      "role": "star"
+    }
+  ]
+}

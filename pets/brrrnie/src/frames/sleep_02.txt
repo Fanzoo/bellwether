@@ -1,0 +1,10 @@
+# sleep 2 of 7: eyes closing, the base going soft.
+part stick_right 22 26
+part base_squash 10 32
+part mid 14 24
+part head_blink 10 5
+part nose 5 20
+part scarf 12 25
+part stick_left 7 27
+part drip 31 28
+part drip 4 29

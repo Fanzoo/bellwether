@@ -1,0 +1,8 @@
+# chew 3 of 3: the head a pixel down.
+part stick_right 22 22
+part base 12 29
+part mid 14 22
+part head_blink 10 3
+part nose 5 18
+part scarf 12 23
+part stick_left 7 23

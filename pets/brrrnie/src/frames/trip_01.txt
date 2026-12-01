@@ -1,0 +1,8 @@
+# trip 1 of 5: the head wobbles forward.
+part stick_right 21 22
+part base 12 29
+part mid 13 22
+part head 6 2
+part nose 1 17
+part scarf 8 22
+part stick_left 6 21

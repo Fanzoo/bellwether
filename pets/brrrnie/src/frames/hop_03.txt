@@ -1,0 +1,8 @@
+# hop 3 of 4: tucked at the top, eyes shut in glee.
+part stick_right 22 16
+part base 12 26
+part mid 14 20
+part head_blink 10 0
+part nose 5 15
+part scarf 12 20
+part stick_left 7 17

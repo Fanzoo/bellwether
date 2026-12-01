@@ -1,0 +1,8 @@
+# trip 3 of 5: the head on the ground, seeing stars.
+part stick_right 25 22
+part base 18 29
+part mid 20 22
+part scarf 18 21
+part head_x 3 18
+part nose 0 33
+part star 8 15

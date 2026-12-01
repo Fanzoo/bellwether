@@ -1,0 +1,8 @@
+# walk 2 of 4: springing off.
+part stick_right 21 20
+part base 12 28
+part mid 13 20
+part head 8 0
+part nose 3 15
+part scarf 10 20
+part stick_left 6 20

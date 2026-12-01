@@ -1,0 +1,10 @@
+# sleep 1 of 7: drowsy, the first drops.
+part stick_right 22 22
+part base 12 29
+part mid 14 22
+part head 10 3
+part nose 5 18
+part scarf 12 23
+part stick_left 7 23
+part drip 28 25
+part drip 7 12

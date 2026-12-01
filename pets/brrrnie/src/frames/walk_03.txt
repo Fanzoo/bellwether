@@ -1,0 +1,9 @@
+# walk 3 of 4: in the air.
+part stick_right 22 20
+part base 12 28
+part mid 14 20
+part head 10 0
+part nose 5 15
+part scarf 12 20
+part stick_left 7 22
+part spray_small 28 37

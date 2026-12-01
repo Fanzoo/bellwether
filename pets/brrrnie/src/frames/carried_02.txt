@@ -1,0 +1,8 @@
+# carried 2 of 3: swinging left.
+part stick_left 2 22
+part stick_right 27 22
+part base_front 9 29
+part mid_front 12 21
+part head_front 10 0
+part nose_front 17 15
+part scarf_front 12 20

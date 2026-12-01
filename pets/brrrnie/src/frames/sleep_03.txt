@@ -1,0 +1,10 @@
+# sleep 3 of 7: slumping into meltwater, the arms drooping.
+part stick_right 24 27
+part base_squash 10 31
+part puddle_small 8 36
+part mid_slump 12 27
+part head_blink 10 8
+part nose 5 23
+part scarf 12 27
+part stick_left 4 30
+part drip 33 28
