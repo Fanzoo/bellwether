@@ -1,0 +1,10 @@
+# run 2 of 4: passing, up a pixel.
+part leg 17 27
+part leg 17 30
+part leg 14 29
+part leg 14 32
+part body 12 22
+part head 8 7
+part stick 1 28
+part arm_hold 6 25
+part puck 0 37

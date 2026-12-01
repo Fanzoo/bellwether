@@ -1,0 +1,7 @@
+# alert 1 of 5: eyes wide.
+part leg_front 14 31
+part leg_front 14 34
+part leg_front 22 31
+part leg_front 22 34
+part body_front 11 23
+part head_front_wide 10 7

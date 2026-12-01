@@ -1,0 +1,8 @@
+# graze 3 of 4: a flick into the air.
+part leg 20 32
+part leg 14 32
+part body 13 23
+part head 10 8
+part stick 2 28
+part arm_hold 7 26
+part puck 1 24

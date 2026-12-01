@@ -1,0 +1,11 @@
+# alert 3 of 5: a leaping slap shot, the stick high, a "!".
+part leg_front 14 22
+part leg_front 14 25
+part leg_front 22 26
+part leg_front 22 29
+part arm_up_left 6 15
+part arm_up_right 27 15
+part body_front 11 18
+part head_front_wide 10 2
+part stick_up 0 12
+part bang 36 14

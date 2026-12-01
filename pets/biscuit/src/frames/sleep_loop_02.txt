@@ -1,0 +1,3 @@
+# sleep loop 2 of 3: breathing in.
+part body_lie_in 9 31
+part head_blink 4 22

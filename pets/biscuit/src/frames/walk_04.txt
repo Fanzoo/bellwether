@@ -1,0 +1,9 @@
+# walk 4 of 4: gathering again.
+part leg 15 29
+part leg 15 32
+part leg 18 28
+part leg 18 31
+part body 13 22
+part head 10 7
+part stick 3 28
+part arm_hold 8 25

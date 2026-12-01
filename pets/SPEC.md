@@ -476,3 +476,22 @@ As drawn (53 frames):
   a "!".
 - **trip** (5): a dive onto the grass, stars, pushing up, a happy blink.
 - **sit** (3), **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of its own).
+
+## The hockey player (`biscuit`)
+
+A cheerful cartoon hockey player in a red kit with white stripes and a plain white chest
+mark (no team name or logo), dark gloves and skates, a stick and a puck. Instead of the flight helmet, `biscuit` wears a hockey helmet
+with a short clear visor and no goggles. The helmet is drawn only in the three mask tones,
+so it carries the session colour.
+
+As drawn (53 frames):
+
+- **walk** (4) and **arrive**: skating with the stick on the ice. **run** (4) and
+  **leave**: a longer stride, leaning in, pushing the puck.
+- **graze** (4): stickhandling the puck. **chew** (3).
+- **sleep** (4) and **sleep loop** (3): lying down, the head sinking; a "z" overlay.
+  **lie** (3): lying awake, turning to look at you.
+- **turn** (3) and **alert** (8; 5 of its own): a leaping slap shot and a goal
+  celebration, with a "!".
+- **trip** (5), **sit** (3), **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of
+  its own).

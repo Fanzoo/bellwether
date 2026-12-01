@@ -1,0 +1,6 @@
+# trip 5 of 5: back up with a happy blink.
+part leg 20 32
+part leg 14 32
+part body 13 23
+part head_blink 10 8
+part arm_hang 17 23

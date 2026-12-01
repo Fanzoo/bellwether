@@ -1,0 +1,3 @@
+# sleep 1 of 4: lying down, still awake.
+part body_lie 9 32
+part head 4 17
