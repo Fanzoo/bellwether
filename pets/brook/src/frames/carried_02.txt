@@ -1,0 +1,6 @@
+# carried 2 of 3: swinging left, wriggling.
+part tail_front 10 27
+part fin_left 3 22
+part fin_right 26 22
+part body_front 9 18
+part head_front 8 5

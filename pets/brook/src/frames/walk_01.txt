@@ -1,0 +1,6 @@
+# walk 1 of 4: a flop, squashed on the fin.
+part tail 30 22
+part body 11 23
+part head 2 18
+part fin 13 35
+part drops 33 35

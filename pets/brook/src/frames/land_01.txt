@@ -1,0 +1,5 @@
+# land 1 of 1: dropping to the ground.
+part tail_up 30 19
+part body 11 20
+part head 2 15
+part fin 13 32

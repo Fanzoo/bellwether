@@ -1,0 +1,5 @@
+# A splash of water.
+..S...S..
+.SWS.SWS.
+..S.W.S..
+.SSSSSSS.

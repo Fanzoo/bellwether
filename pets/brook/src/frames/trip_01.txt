@@ -1,0 +1,5 @@
+# trip 1 of 5: a flop goes wrong.
+part tail_up 30 17
+part body 11 19
+part head 2 17
+part fin 13 31

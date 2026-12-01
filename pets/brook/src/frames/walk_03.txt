@@ -1,0 +1,5 @@
+# walk 3 of 4: the top of the hop.
+part tail 30 18
+part body 11 18
+part head 2 13
+part fin 13 30

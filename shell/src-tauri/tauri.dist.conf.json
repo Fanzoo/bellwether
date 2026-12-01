@@ -23,7 +23,8 @@
       "../../pets/bavaria/animations.xml": "pets/bavaria/animations.xml",
       "../../pets/brau/animations.xml": "pets/brau/animations.xml",
       "../../pets/blitz/animations.xml": "pets/blitz/animations.xml",
-      "../../pets/biscuit/animations.xml": "pets/biscuit/animations.xml"
+      "../../pets/biscuit/animations.xml": "pets/biscuit/animations.xml",
+      "../../pets/brook/animations.xml": "pets/brook/animations.xml"
     },
     "macOS": {
       "minimumSystemVersion": "13.0",

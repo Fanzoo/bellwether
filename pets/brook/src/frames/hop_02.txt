@@ -1,0 +1,6 @@
+# hop 2 of 4: springing up.
+part tail_up 30 17
+part body 11 16
+part head 2 11
+part fin 13 28
+part drops 25 35

@@ -1,0 +1,5 @@
+# sleep 2 of 4: eyes closing.
+part tail 30 24
+part body 11 26
+part head_blink 2 20
+part puddle 4 35

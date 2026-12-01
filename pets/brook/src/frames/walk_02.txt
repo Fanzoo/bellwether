@@ -1,0 +1,5 @@
+# walk 2 of 4: springing up, the tail kicking.
+part tail_up 30 18
+part body 11 20
+part head 2 14
+part fin 13 32

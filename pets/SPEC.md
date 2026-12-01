@@ -495,3 +495,22 @@ As drawn (53 frames):
   celebration, with a "!".
 - **trip** (5), **sit** (3), **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of
   its own).
+
+## The brook trout (`brook`)
+
+A friendly cartoon brook trout wearing the same flight helmet with goggles as the others,
+drawn as on the sheep. An olive back with pale wavy marks, red spots ringed in blue, an
+orange and cream belly and white-edged fins. It has no legs: side on it props itself on a
+fin, and facing you it stands on its tail.
+
+As drawn (53 frames):
+
+- **walk** (4) and **arrive**: flopping hops. **run** (4) and **leave**: leaping out of the
+  water in an arc and splashing down.
+- **graze** (4): leaping for a mayfly. **chew** (3): chewing, with bubbles.
+- **sleep** (4) and **sleep loop** (3): resting in a pool of water; bubbles and a "z"
+  overlay. **lie** (3): in the pool, awake, turning to look at you.
+- **turn** (3) and **alert** (8; 5 of its own): a great leap with fins up, a splash
+  landing and a "!".
+- **trip** (5), **sit** (3), **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of
+  its own).

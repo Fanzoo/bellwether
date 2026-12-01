@@ -1,0 +1,5 @@
+# sleep 3 of 4: sinking.
+part tail 30 24
+part body 11 26
+part head_blink 2 21
+part puddle 4 35

@@ -1,0 +1,6 @@
+# chew 2 of 3: the mouth open.
+part tail 30 22
+part body 11 23
+part head_munch 2 18
+part fin 13 35
+part bubble 0 14

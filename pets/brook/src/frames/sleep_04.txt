@@ -1,0 +1,5 @@
+# sleep 4 of 4: asleep in the pool.
+part tail 30 24
+part body 11 26
+part head_blink 2 22
+part puddle 4 35

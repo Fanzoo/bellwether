@@ -1,0 +1,5 @@
+# trip 5 of 5: back up with a happy blink.
+part tail 30 22
+part body 11 23
+part head_blink 2 18
+part fin 13 35

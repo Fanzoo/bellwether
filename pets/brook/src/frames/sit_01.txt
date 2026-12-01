@@ -1,0 +1,5 @@
+# sit 1 of 3: settling.
+part tail_up 30 22
+part body 11 23
+part head 2 17
+part fin 13 35

@@ -1,0 +1,6 @@
+# run 1 of 4: bursting out of the water.
+part tail 30 21
+part body 11 19
+part head 2 11
+part fin 13 31
+part water 28 35

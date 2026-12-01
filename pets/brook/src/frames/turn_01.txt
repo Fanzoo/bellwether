@@ -1,0 +1,5 @@
+# turn 1 of 3: resting side on, propped on a fin.
+part tail 30 22
+part body 11 23
+part head 2 18
+part fin 13 35

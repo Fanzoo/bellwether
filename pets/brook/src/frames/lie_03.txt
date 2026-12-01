@@ -1,0 +1,5 @@
+# lie 3 of 3: turning to look at you.
+part tail 30 24
+part body 11 26
+part head_front 5 19
+part puddle 4 35

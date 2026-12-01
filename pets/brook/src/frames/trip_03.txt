@@ -1,0 +1,7 @@
+# trip 3 of 5: flat out, seeing stars.
+part tail 30 24
+part body 11 26
+part head_x 2 21
+part puddle 4 35
+part star 3 11
+part star 28 17

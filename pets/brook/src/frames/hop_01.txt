@@ -1,0 +1,5 @@
+# hop 1 of 4: a squash.
+part tail 30 22
+part body 11 23
+part head 2 19
+part fin 13 35

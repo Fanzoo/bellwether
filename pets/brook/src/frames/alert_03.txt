@@ -1,0 +1,8 @@
+# alert 3 of 5: a great leap, fins up, a "!".
+part tail_front 12 24
+part fin_left 5 12
+part fin_right 28 12
+part body_front 11 15
+part head_front_wide 10 2
+part water 15 35
+part bang 35 2

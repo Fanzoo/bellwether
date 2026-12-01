@@ -1,0 +1,6 @@
+# graze 1 of 4: eyeing a mayfly.
+part tail 30 22
+part body 11 23
+part head 2 18
+part fin 13 35
+part fly 0 10

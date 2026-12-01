@@ -1,0 +1,7 @@
+# run 4 of 4: splashing down.
+part tail_up 30 22
+part body 11 23
+part head 2 18
+part fin 13 35
+part water 0 35
+part water 30 35
