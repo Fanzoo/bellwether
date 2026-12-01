@@ -1,0 +1,13 @@
+# A long upright leg, toes to the left, two pixels longer.
+..oUUUo
+..oUUUo
+..oUUUo
+..oUUVo
+..oUUVo
+..oUVVo
+..oUVVo
+..oUVVo
+..oUVVo
+.oZZZZo
+oZZZZZo
+ooooooo

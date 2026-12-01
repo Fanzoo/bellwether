@@ -1,0 +1,6 @@
+# hop 2 of 4: springing up.
+part leg_long_far_tall 19 26
+part leg_long_tall 12 26
+part body_up 13 15
+part head 10 1
+part arm_fwd 7 17

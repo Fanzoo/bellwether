@@ -1,0 +1,6 @@
+# walk 4 of 4: tall on the far foot, the near one swinging through.
+part leg_long_far 14 30
+part leg_long 16 28
+part body_up 13 18
+part head 10 4
+part arm_hang 17 19

@@ -1,0 +1,11 @@
+# Front view: the left arm raised.
+.ooo..
+oZZZo.
+oZZZo.
+oUVo..
+oUVo..
+oUUVo.
+oUUUVo
+oUUUUo
+.oUUUo
+..oooo

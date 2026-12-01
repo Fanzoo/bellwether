@@ -1,0 +1,11 @@
+# A long upright leg, toes to the left.
+..oUUUo
+..oUUVo
+..oUUVo
+..oUVVo
+..oUVVo
+..oUVVo
+..oUVVo
+.oZZZZo
+oZZZZZo
+ooooooo

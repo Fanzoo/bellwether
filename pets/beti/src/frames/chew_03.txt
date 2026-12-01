@@ -1,0 +1,6 @@
+# chew 3 of 3: swallowing.
+part leg_long_far 19 30
+part leg_long 12 30
+part body_up 13 19
+part head_blink 10 6
+part arm_hang 18 21

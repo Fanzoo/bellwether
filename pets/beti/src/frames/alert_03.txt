@@ -1,0 +1,10 @@
+# alert 3 of 5: a leaping roar, arms up, a "!".
+part leg_front 13 26
+part leg_front 13 29
+part leg_front 21 26
+part leg_front 21 29
+part arm_up_left 6 10
+part arm_up_right 28 10
+part body_front_tall 11 14
+part head_front_roar 10 0
+part bang 36 2

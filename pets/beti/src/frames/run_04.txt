@@ -1,0 +1,6 @@
+# run 4 of 4: over the far foot, the near leg passing.
+part leg_long_far 13 30
+part leg_long 16 28
+part body_up 12 18
+part head 8 4
+part arm_hang 16 19

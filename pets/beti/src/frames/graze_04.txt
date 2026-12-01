@@ -1,0 +1,7 @@
+# graze 4 of 4: eyeing the rest.
+part leg_long_far 19 30
+part leg_long 12 30
+part body_up 13 19
+part head 10 6
+part cone 3 21
+part arm_fwd 8 22

@@ -1,0 +1,6 @@
+# land 1 of 1: feet reaching for the ground.
+part leg_long_far_tall 19 28
+part leg_long_tall 12 28
+part body_up 13 17
+part head 10 3
+part arm_back 18 18
