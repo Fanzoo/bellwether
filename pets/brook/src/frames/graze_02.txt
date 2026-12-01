@@ -1,0 +1,7 @@
+# graze 2 of 4: leaping at it.
+part tail_up 30 18
+part body 11 17
+part head_munch 2 10
+part fin 13 29
+part fly 0 8
+part water 20 35

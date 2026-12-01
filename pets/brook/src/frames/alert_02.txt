@@ -1,0 +1,7 @@
+# alert 2 of 5: a squash.
+part tail_front 12 35
+part fin_left 5 33
+part fin_right 28 33
+part body_front 11 26
+part head_front_wide 10 13
+part drops 0 33

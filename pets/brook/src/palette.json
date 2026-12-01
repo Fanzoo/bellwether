@@ -1,0 +1,105 @@
+{
+  "comment": "Every colour brook uses (pets/SPEC.md). '.' is transparent. The helmet is drawn only in the three mask tones, which the strip recolours to the session colour.",
+  "colours": [
+    {
+      "char": "1",
+      "hex": "#730073",
+      "role": "mask-dark"
+    },
+    {
+      "char": "2",
+      "hex": "#b300b3",
+      "role": "mask-mid"
+    },
+    {
+      "char": "3",
+      "hex": "#ff7aff",
+      "role": "mask-light"
+    },
+    {
+      "char": "o",
+      "hex": "#1e2620",
+      "role": "outline"
+    },
+    {
+      "char": "g",
+      "hex": "#8e9096",
+      "role": "goggle-frame"
+    },
+    {
+      "char": "l",
+      "hex": "#cfe3ee",
+      "role": "goggle-lens"
+    },
+    {
+      "char": "t",
+      "hex": "#4a3b33",
+      "role": "strap"
+    },
+    {
+      "char": "e",
+      "hex": "#ffffff",
+      "role": "eye"
+    },
+    {
+      "char": "q",
+      "hex": "#273342",
+      "role": "eye-dark"
+    },
+    {
+      "char": "M",
+      "hex": "#5a7230",
+      "role": "back"
+    },
+    {
+      "char": "m",
+      "hex": "#415828",
+      "role": "back-dark"
+    },
+    {
+      "char": "L",
+      "hex": "#a9c06c",
+      "role": "back-mark"
+    },
+    {
+      "char": "O",
+      "hex": "#e77533",
+      "role": "orange"
+    },
+    {
+      "char": "P",
+      "hex": "#f6cf84",
+      "role": "belly"
+    },
+    {
+      "char": "Q",
+      "hex": "#c96357",
+      "role": "spot"
+    },
+    {
+      "char": "S",
+      "hex": "#78b1f6",
+      "role": "spot-ring"
+    },
+    {
+      "char": "W",
+      "hex": "#f7fbff",
+      "role": "fin-white"
+    },
+    {
+      "char": "R",
+      "hex": "#b74b4b",
+      "role": "mouth"
+    },
+    {
+      "char": "a",
+      "hex": "#9dbbd3",
+      "role": "water-shade"
+    },
+    {
+      "char": "y",
+      "hex": "#ffe27a",
+      "role": "star"
+    }
+  ]
+}

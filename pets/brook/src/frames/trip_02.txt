@@ -1,0 +1,5 @@
+# trip 2 of 5: nose first.
+part tail_up 30 20
+part body 11 23
+part head 2 21
+part water 0 35

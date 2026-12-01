@@ -1,0 +1,6 @@
+# run 3 of 4: diving, head first.
+part tail 30 16
+part body 11 18
+part head 2 16
+part fin 13 30
+part drops 33 20

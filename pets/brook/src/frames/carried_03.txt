@@ -1,0 +1,6 @@
+# carried 3 of 3: swinging right.
+part tail_front 14 28
+part fin_left 7 20
+part fin_right 30 20
+part body_front 13 19
+part head_front 12 6

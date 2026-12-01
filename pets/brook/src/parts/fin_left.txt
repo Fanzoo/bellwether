@@ -1,0 +1,7 @@
+# Front view: the left fin.
+.....oo
+...ooOo
+.ooOOOo
+oWOOOo.
+oWOoo..
+.oo....

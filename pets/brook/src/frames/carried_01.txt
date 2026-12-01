@@ -1,0 +1,7 @@
+# carried 1 of 3: lifted, eyes wide, fins up.
+part tail_front 12 27
+part fin_left 5 17
+part fin_right 28 17
+part body_front 11 18
+part head_front_wide 10 5
+part drops 16 33

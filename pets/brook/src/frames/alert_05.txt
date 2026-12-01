@@ -1,0 +1,7 @@
+# alert 5 of 5: fins flapping.
+part tail_front 12 33
+part fin_left 5 22
+part fin_right 28 22
+part body_front 11 24
+part head_front_wide 10 11
+part bang 35 5

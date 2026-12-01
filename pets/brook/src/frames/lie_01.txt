@@ -1,0 +1,5 @@
+# lie 1 of 3: resting in the pool, awake.
+part tail 30 24
+part body 11 26
+part head 2 19
+part puddle 4 35

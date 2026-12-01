@@ -1,0 +1,9 @@
+# alert 4 of 5: a splash landing.
+part tail_front 12 35
+part fin_left 5 32
+part fin_right 28 32
+part body_front 11 26
+part head_front_blink 10 13
+part water 0 35
+part water 31 35
+part bang 35 5

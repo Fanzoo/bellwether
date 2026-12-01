@@ -1,0 +1,5 @@
+# hop 3 of 4: the top, eyes shut in glee.
+part tail_up 30 11
+part body 11 12
+part head_blink 2 7
+part fin 13 24

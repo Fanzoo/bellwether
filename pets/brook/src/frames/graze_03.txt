@@ -1,0 +1,6 @@
+# graze 3 of 4: a gulp.
+part tail 30 18
+part body 11 19
+part head_blink 2 14
+part fin 13 31
+part water 22 35

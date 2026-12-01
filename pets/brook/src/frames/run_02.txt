@@ -1,0 +1,6 @@
+# run 2 of 4: leaping, flat out.
+part tail_up 30 12
+part body 11 13
+part head 2 8
+part fin 13 25
+part drops 30 33
