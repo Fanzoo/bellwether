@@ -237,7 +237,7 @@ PATH), then drag Bellwether to the Trash.
 ## Licensing
 
 - The code is MIT ([`LICENSE`](LICENSE)).
-- Bellwether's own sheep is CC0-1.0 ([`pets/LICENSE`](pets/LICENSE)), in this repository
+- Bellwether's own pets are CC0-1.0 ([`pets/LICENSE`](pets/LICENSE)), in this repository
   and bundled with the app.
 - Bellwether plays the pet format of
   [desktopPet](https://github.com/Adrianotiger/desktopPet) by Adriano (MIT), and its

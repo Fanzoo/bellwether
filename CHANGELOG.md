@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+Ten more pets to choose from.
+
+- **Ten new pets:** Bobbin (a penguin), Brrrnie (a snowman), Beti (a yeti), Barnaby (a
+  Krampus), Boo (a ghost), Bavaria and Brau (an Oktoberfest pair), Blitz (a football
+  player), Biscuit (a hockey player) and Brook (a brook trout). Each shows the session
+  colour on its flight helmet or hat. Choose one in the setup window's Pet step, or set
+  `"pets": { "default": "bobbin" }` (or another name) in config.json.
+- **Their names are now reserved.** If you imported a pet under one of these names, the
+  bundled one is drawn instead; import yours again under another name to keep using it.
+
 ## 1.2.0
 
 A third pet to choose, a zombie aviator named Bryan; sessions in the Claude desktop app
