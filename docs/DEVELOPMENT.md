@@ -249,7 +249,8 @@ keeps the plain name.
   sharing)*, *Show labels*, *Quit Bellwether* (Bellwether.app adds *Set up Bellwether…*).
   - **Quiet (alerts only)** is the brain's do-not-disturb, the same switch as `bellwether
     mute` / `bellwether unmute`, kept by the brain in `state.json` in its home. The strip stops
-    animating. Only a sheep (or lamb) that needs you still shows a small "!", and clicks
+    animating. Only a sheep (or lamb) that needs you still shows, still and faded to 40%,
+    facing you on the ground, under a small "!", and clicks
     pass through the whole strip.
   - **Hide everything (for screen sharing)** hides the whole strip, "!" included. It and
     **Show labels** are kept in `shell-state.json` in the home, so they survive a restart. A

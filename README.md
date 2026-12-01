@@ -92,8 +92,8 @@ To come back to the window later: menu-bar sheep > *Set up Bellwether…*.
 ## Settings and pets
 
 **The menu-bar sheep:**
-- *Quiet (alerts only)*: the sheep go away, and only a session that needs you shows a small
-  "!". Clicks pass through the whole strip. Same as `bellwether mute` / `bellwether unmute`.
+- *Quiet (alerts only)*: the sheep go away, and only a session that needs you shows its
+  sheep, still and faded, under a small "!". Clicks pass through the whole strip. Same as `bellwether mute` / `bellwether unmute`.
 - *Hide everything (for screen sharing)*: hides the whole strip, "!" included. Same as
   `bellwether hide` / `bellwether show`. Both are remembered across restarts.
 - *Show labels*: every sheep shows its project's name.

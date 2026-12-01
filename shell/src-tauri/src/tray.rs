@@ -4,7 +4,7 @@
 //!
 //! - "Quiet (alerts only)" (id `mute`) is the brain's do-not-disturb (POST /control), the
 //!   same as `bellwether mute`, so it is kept in data/state.json and the two always agree.
-//!   The strip stops animating, but a sheep that needs you still shows its "!".
+//!   The strip stops animating, but a sheep that needs you still shows, faded, under its "!".
 //! - "Hide everything (for screen sharing)" (id `hide`) hides the whole strip, "!"
 //!   included; it and Show labels are the shell's own, kept in data/shell-state.json.
 //! - "Set up Bellwether…" (id `setup`, Bellwether.app only) opens the onboarding window
