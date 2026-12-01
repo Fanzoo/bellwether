@@ -1,0 +1,8 @@
+# trip 4 of 5: pushing up.
+part tail 28 27
+part body_long 11 29
+part horn 14 9
+part head_blink 7 15
+part horn_near 4 9
+part hoof_tuck 6 36
+part hoof_tuck 23 36

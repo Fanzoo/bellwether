@@ -1,0 +1,10 @@
+# turn 1 of 3: standing side on.
+part tail 25 25
+part leg_hoof 22 32
+part leg_hoof 13 32
+part body 13 23
+part horn 17 1
+part head 10 7
+part horn_near 7 1
+part tongue 9 22
+part arm 7 27

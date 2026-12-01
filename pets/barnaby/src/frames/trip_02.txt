@@ -1,0 +1,10 @@
+# trip 2 of 5: pitching onto its nose.
+part tail 28 15
+part leg_hoof 28 17
+part body_long 10 26
+part leg_hoof 23 18
+part horn 10 15
+part head 3 21
+part horn_near 0 15
+part arm 0 33
+part spray 0 35

@@ -1,0 +1,12 @@
+# carried 1 of 3: lifted, eyes wide, arms up.
+part leg_hoof_front 13 26
+part leg_hoof_front 22 26
+part leg_hoof_front 13 29
+part leg_hoof_front 22 29
+part body_front 12 17
+part arm_up_left 6 13
+part arm_up_right 27 13
+part head_front_wide 10 2
+part horn_low_left 4 0
+part horn_low_right 24 0
+part tongue_front 18 17

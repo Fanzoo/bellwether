@@ -1,0 +1,10 @@
+# graze 2 of 4: a big bite.
+part tail 25 25
+part leg_hoof 22 32
+part leg_hoof 13 32
+part body 13 23
+part horn 16 2
+part head_munch 9 8
+part horn_near 6 2
+part chestnuts 2 18
+part arm 5 23

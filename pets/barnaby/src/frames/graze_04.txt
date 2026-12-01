@@ -1,0 +1,10 @@
+# graze 4 of 4: eyeing the rest.
+part tail 25 25
+part leg_hoof 22 32
+part leg_hoof 13 32
+part body 13 23
+part horn 17 2
+part head 10 8
+part horn_near 7 2
+part chestnuts 1 21
+part arm 4 26

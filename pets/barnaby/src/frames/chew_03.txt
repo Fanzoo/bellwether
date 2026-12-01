@@ -1,0 +1,10 @@
+# chew 3 of 3: licking its lips.
+part tail 25 25
+part leg_hoof 22 32
+part leg_hoof 13 32
+part body 13 23
+part horn 17 2
+part head_blink 10 8
+part horn_near 7 2
+part tongue 9 23
+part arm 7 27

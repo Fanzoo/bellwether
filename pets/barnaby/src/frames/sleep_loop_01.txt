@@ -1,0 +1,8 @@
+# sleep loop 1 of 3: breathing out.
+part tail 28 27
+part body_long 11 29
+part horn 12 16
+part head_blink 5 22
+part horn_near 2 16
+part hoof_tuck 4 36
+part hoof_tuck 23 36

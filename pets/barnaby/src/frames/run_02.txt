@@ -1,0 +1,13 @@
+# run 2 of 4: both hooves off the ground.
+part tail 24 17
+part leg_hoof 21 24
+part leg_hoof 21 27
+part leg_hoof 11 26
+part leg_hoof 11 29
+part body 12 22
+part horn 14 0
+part head 7 6
+part horn_near 4 0
+part tongue 6 21
+part arm 5 23
+part spray 33 35

@@ -1,0 +1,12 @@
+# land 1 of 1: hooves reaching for the ground.
+part tail 25 23
+part leg_hoof 23 29
+part leg_hoof 23 32
+part leg_hoof 11 29
+part leg_hoof 11 32
+part body 13 21
+part horn 17 0
+part head 10 6
+part horn_near 7 0
+part tongue 9 21
+part arm 7 25

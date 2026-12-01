@@ -1,0 +1,12 @@
+# walk 4 of 4: up a pixel, the near hoof lifted.
+part tail 25 24
+part leg_hoof 16 29
+part leg_hoof 16 32
+part leg_hoof 17 27
+part leg_hoof 17 30
+part body 13 22
+part horn 17 0
+part head 10 6
+part horn_near 7 0
+part tongue 9 21
+part arm 7 26
