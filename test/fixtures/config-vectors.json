@@ -33,6 +33,7 @@
             "#FF4FB0"
           ],
           "byAgentType": {},
+          "ground": {},
           "animationMap": {
             "esheep64": {
               "walk": "walk",
@@ -675,6 +676,7 @@
             "#FF4FB0"
           ],
           "byAgentType": {},
+          "ground": {},
           "animationMap": {
             "esheep64": {
               "walk": "walk",
@@ -774,6 +776,7 @@
           "tint": "horns",
           "scale": 1.5,
           "byAgentType": {},
+          "ground": {},
           "animationMap": {
             "esheep64": {
               "walk": "walk",
@@ -994,6 +997,38 @@
       "ok": false,
       "exitCode": 3,
       "error": "config: pets.tint must be \"horns\" (colour only the horns) or \"whole\" (tint the whole sheep)"
+    },
+    {
+      "group": "defaults",
+      "test": "brain.test.mjs",
+      "step": "withDefaults",
+      "name": "ground \"lava\"",
+      "config": {
+        "port": 0,
+        "pets": {
+          "ground": {
+            "brah": "lava"
+          }
+        }
+      },
+      "ok": false,
+      "exitCode": 3,
+      "error": "config: pets.ground must map a pet's name to \"grass\", \"snow\" or \"none\""
+    },
+    {
+      "group": "defaults",
+      "test": "brain.test.mjs",
+      "step": "withDefaults",
+      "name": "ground not an object",
+      "config": {
+        "port": 0,
+        "pets": {
+          "ground": "snow"
+        }
+      },
+      "ok": false,
+      "exitCode": 3,
+      "error": "config: pets.ground must map a pet's name to \"grass\", \"snow\" or \"none\""
     },
     {
       "group": "defaults",

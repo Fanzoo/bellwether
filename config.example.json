@@ -15,6 +15,7 @@
     "scale": 1.5,
     "palette": ["#FF8C00", "#1F5BFF", "#202020", "#E8202A", "#00C2D4", "#8B4513", "#12A84A", "#FF4FB0"],
     "byAgentType": {},
+    "ground": {},
     "animationMap": {
       "esheep64": {
         "walk": "walk",
