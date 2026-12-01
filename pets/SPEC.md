@@ -456,3 +456,23 @@ drawn as on the sheep; Brau wears an alpine hat instead.
 - **trip** (5): a boot catches, a pitch forward, stars, pushing up, a happy blink.
 - **arrive** plays the walk frames and **leave** the run frames.
 - **sit** (3), **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of its own).
+
+## The football player (`blitz`)
+
+A cheerful cartoon American football player in an old-time uniform: a navy jersey with
+white stripes, tan padded pants, striped socks and brown boots, with no team marks. Instead
+of the flight helmet, `blitz` wears a vintage leather football helmet with raised seams, a
+pale brow band, ear flaps and no face mask or goggles. It is drawn only in the three mask
+tones, so it carries the session colour.
+
+As drawn (53 frames):
+
+- **walk** (4) and **arrive**: a short stride. **run** (4) and **leave**: a longer, leaning
+  stride with the ball tucked in.
+- **graze** (4): tossing the football up and catching it. **chew** (3).
+- **sleep** (4) and **sleep loop** (3): lying down with the ball under the chin; a "z"
+  overlay. **lie** (3): lying awake, turning to look at you.
+- **turn** (3) and **alert** (8; 5 of its own): a touchdown leap, a spike and a dance, with
+  a "!".
+- **trip** (5): a dive onto the grass, stars, pushing up, a happy blink.
+- **sit** (3), **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of its own).

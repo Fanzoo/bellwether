@@ -1,0 +1,9 @@
+# The near arm hanging at the side.
+.oooo.
+o4444o
+o4445o
+.o45o.
+.okko.
+okkkko
+okkkko
+.oooo.

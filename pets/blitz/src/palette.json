@@ -1,0 +1,110 @@
+{
+  "comment": "Every colour blitz uses (pets/SPEC.md). '.' is transparent. The helmet is drawn only in the three mask tones, which the strip recolours to the session colour.",
+  "colours": [
+    {
+      "char": "1",
+      "hex": "#730073",
+      "role": "mask-dark"
+    },
+    {
+      "char": "2",
+      "hex": "#b300b3",
+      "role": "mask-mid"
+    },
+    {
+      "char": "3",
+      "hex": "#ff7aff",
+      "role": "mask-light"
+    },
+    {
+      "char": "o",
+      "hex": "#1e2620",
+      "role": "outline"
+    },
+    {
+      "char": "e",
+      "hex": "#ffffff",
+      "role": "eye"
+    },
+    {
+      "char": "W",
+      "hex": "#f7fbff",
+      "role": "linen"
+    },
+    {
+      "char": "a",
+      "hex": "#c9d6e2",
+      "role": "linen-shade"
+    },
+    {
+      "char": "q",
+      "hex": "#273342",
+      "role": "eye-dark"
+    },
+    {
+      "char": "p",
+      "hex": "#e8837e",
+      "role": "cheek"
+    },
+    {
+      "char": "R",
+      "hex": "#b74b4b",
+      "role": "ribbon"
+    },
+    {
+      "char": "k",
+      "hex": "#f6ccab",
+      "role": "skin"
+    },
+    {
+      "char": "j",
+      "hex": "#d8ab99",
+      "role": "skin-shade"
+    },
+    {
+      "char": "Y",
+      "hex": "#ffd24a",
+      "role": "brass"
+    },
+    {
+      "char": "4",
+      "hex": "#34435e",
+      "role": "jersey"
+    },
+    {
+      "char": "5",
+      "hex": "#222c42",
+      "role": "jersey-dark"
+    },
+    {
+      "char": "6",
+      "hex": "#a2633f",
+      "role": "ball"
+    },
+    {
+      "char": "7",
+      "hex": "#663c27",
+      "role": "ball-dark"
+    },
+    {
+      "char": "8",
+      "hex": "#c3a677",
+      "role": "pants"
+    },
+    {
+      "char": "9",
+      "hex": "#8f774f",
+      "role": "pants-dark"
+    },
+    {
+      "char": "x",
+      "hex": "#66452a",
+      "role": "boot"
+    },
+    {
+      "char": "y",
+      "hex": "#ffe27a",
+      "role": "star"
+    }
+  ]
+}

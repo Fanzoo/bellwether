@@ -1,0 +1,8 @@
+# land 1 of 1: boots reaching for the ground.
+part leg 20 29
+part leg 20 32
+part leg 13 29
+part leg 13 32
+part body 13 21
+part head 10 5
+part arm_back 16 21

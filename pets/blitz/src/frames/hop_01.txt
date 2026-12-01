@@ -1,0 +1,6 @@
+# hop 1 of 4: a crouch.
+part leg 20 32
+part leg 14 32
+part body 13 24
+part head 10 9
+part arm_hang 17 24

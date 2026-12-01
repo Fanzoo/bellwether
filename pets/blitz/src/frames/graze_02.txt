@@ -1,0 +1,7 @@
+# graze 2 of 4: tossing it up.
+part leg 20 32
+part leg 14 32
+part body 13 23
+part head 10 7
+part ball 0 13
+part arm_fwd 7 21

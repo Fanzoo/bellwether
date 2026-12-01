@@ -1,0 +1,11 @@
+# alert 3 of 5: a touchdown leap, the ball held high, a "!".
+part leg_front 14 22
+part leg_front 14 25
+part leg_front 22 26
+part leg_front 22 29
+part arm_up_left 6 15
+part arm_up_right 27 15
+part body_front 11 18
+part head_front_wide 10 3
+part ball 0 14
+part bang 36 14

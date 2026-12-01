@@ -1,0 +1,10 @@
+# alert 5 of 5: dancing, the ball bouncing.
+part leg_front 14 27
+part leg_front 14 30
+part leg_front 22 34
+part arm_up_left 6 20
+part arm_up_right 27 20
+part body_front 11 23
+part head_front_wide 10 8
+part ball 0 28
+part bang 36 16

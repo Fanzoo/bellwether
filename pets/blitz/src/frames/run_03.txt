@@ -1,0 +1,9 @@
+# run 3 of 4: the other stride.
+part leg_stride 10 29
+part leg_stride 16 28 flip
+part body 12 23
+part head 8 7
+part arm_fwd 6 23
+part ball 18 25
+part arm_hold 14 28
+part spray 33 35
