@@ -1,0 +1,9 @@
+# run 4 of 4: settling back.
+part stick_right 23 21
+part base 12 29
+part mid 12 23
+part head 6 4
+part nose 1 19
+part scarf_fly 8 24
+part stick_right 20 26
+part spray_small 33 36

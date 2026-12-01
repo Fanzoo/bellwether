@@ -1,0 +1,9 @@
+# run 2 of 4: a bump.
+part stick_right 23 19
+part base 12 28
+part mid 12 21
+part head 6 2
+part nose 1 17
+part scarf_fly 8 22
+part stick_right 20 24
+part spray_small 34 33

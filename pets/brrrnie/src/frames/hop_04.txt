@@ -1,0 +1,8 @@
+# hop 4 of 4: coming down.
+part stick_right 22 21
+part base 12 29
+part mid 14 21
+part head 10 0
+part nose 5 15
+part scarf 12 20
+part stick_left 7 19

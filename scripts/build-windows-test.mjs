@@ -53,7 +53,7 @@ export const TEST_PORT = 47491;
 /** Bellwether's own pets (crates/brain/src/pets.rs BUNDLED). */
 export const PETS = [
   'bellwether', 'brah', 'bryan',
-  'bobbin',
+  'bobbin', 'brrrnie',
 ];
 
 /** Where the config goes in the folder: the home's config.json (W7-1). */

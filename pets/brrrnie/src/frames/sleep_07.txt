@@ -1,0 +1,6 @@
+# sleep 7 of 7: asleep in a puddle.
+part puddle_wide 2 34
+part head_blink 10 17
+part nose 5 32
+part scarf 12 33
+part twig_flat 31 33

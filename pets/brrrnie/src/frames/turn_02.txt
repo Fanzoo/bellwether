@@ -1,0 +1,8 @@
+# turn 2 of 3: side on, the head turned to you.
+part stick_right 22 22
+part base 12 29
+part mid 14 22
+part head_front 10 2
+part nose_front 17 17
+part scarf 12 22
+part stick_left 7 23

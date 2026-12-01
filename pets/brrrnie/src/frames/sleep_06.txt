@@ -1,0 +1,6 @@
+# sleep 6 of 7: the puddle spreading.
+part puddle_wide 2 34
+part head_blink 10 16
+part nose 5 31
+part scarf 12 33
+part twig_flat 30 32

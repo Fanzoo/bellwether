@@ -1,0 +1,9 @@
+# graze 2 of 4: patting it.
+part stick_right 23 23
+part base 14 29
+part mid 14 23
+part head 7 9
+part nose 2 24
+part scarf 10 28
+part ball_small 1 36
+part stick_left 5 28

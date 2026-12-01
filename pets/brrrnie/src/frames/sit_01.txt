@@ -1,0 +1,8 @@
+# sit 1 of 3: settling.
+part stick_right 22 23
+part base_squash 10 32
+part mid 14 23
+part head 10 4
+part nose 5 19
+part scarf 12 24
+part stick_left 6 26

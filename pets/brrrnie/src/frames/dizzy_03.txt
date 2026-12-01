@@ -1,0 +1,10 @@
+# dizzy 3 of 4: the head wobbling, stars round it.
+part stick_left 4 22
+part stick_right 29 22
+part base_front 11 29
+part mid_front 14 22
+part head_front_x 13 2
+part nose_front 20 17
+part scarf_front 15 22
+part star 32 5
+part star 3 9

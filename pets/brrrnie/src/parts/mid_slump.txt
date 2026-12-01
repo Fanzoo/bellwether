@@ -1,0 +1,7 @@
+# The middle ball slumping and spreading.
+...oooooooooooo...
+.ooWWWWWWWWWWaaoo.
+oWWWWWWWWWWWWWaabo
+oqqWWWWWWWWWaaabbo
+oaaWWWWWaaaaabbbbo
+.oooooooooooooooo.

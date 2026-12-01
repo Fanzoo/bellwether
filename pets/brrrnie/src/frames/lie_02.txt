@@ -1,0 +1,5 @@
+# lie 2 of 3: a blink.
+part base_squash 10 32
+part head_blink 10 12
+part nose 5 27
+part scarf 12 32

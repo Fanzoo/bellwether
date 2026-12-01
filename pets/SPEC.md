@@ -319,10 +319,15 @@ strip size; the profile keeps the small droopy eye.
 
 ## The winter pets (`bobbin`, `brrrnie`, `beti`, `barnaby`)
 
-Four winter pets wearing the same flight helmet with goggles as the others, drawn as on the
-sheep, so the session colour sits where it does on every pet. None carries a religious
-symbol.
+Four winter pets. Three wear the same flight helmet with goggles as the others, drawn as
+on the sheep, so the session colour sits where it does on every pet; `brrrnie` wears a
+top hat instead. None carries a religious symbol.
 
+- **`brrrnie`, a snowman:** three stacked snowballs (the head, a middle and a wide base),
+  a tall top hat with a pale blue band, a carrot nose, coal eyes, mouth and buttons, a
+  red-and-white striped scarf and twig arms. The hat, apart from its band, is drawn only in
+  the three mask tones, so it carries the session colour. No legs: it moves by hopping or
+  sliding.
 - **`bobbin`, a penguin:** a round navy-backed body with a white breast and face, a short
   orange beak, pink cheeks, flippers, orange webbed feet and a striped scarf.
 
@@ -348,3 +353,18 @@ symbol.
   crouch, spring, tuck at the top, reach down.
 - **carried** (3): lifted, flippers out, feet dangling and swinging. **land** (3; 1 of its
   own): feet reaching down, the crouch, standing side on.
+
+`brrrnie` as drawn (56 frames):
+
+- **walk** (4): hopping: a squashed landing, springing off, in the air, coming down.
+- **run** (4) and **leave**: leaning into a slide, arms swept back, the scarf streaming.
+- **graze** (4): bending to pat a snowball that grows, and a proud blink.
+- **chew** (3): eyes shut, the coal mouth working.
+- **sleep** (7) and **sleep loop** (3): melting into a puddle (drips, a slumping base
+  and middle, the arms floating off), the head resting on it; a "z" overlay. **arrive**
+  plays the melt backwards, rising from the puddle.
+- **lie** (3): resting half melted, blinking, turning to look at you.
+- **turn** (3) and **alert** (8; 5 of its own): wide eyes, a squash, a jump with a "!".
+- **trip** (5): the head wobbles, comes off, lands with crossed-out eyes, and is hoisted
+  back for a happy blink.
+- **sit** (3), **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of its own).

@@ -1,0 +1,7 @@
+# sleep 5 of 7: the middle gone, the head sinking.
+part puddle 5 34
+part head_blink 10 14
+part nose 5 29
+part scarf 12 33
+part twig_flat 29 33
+part drop 2 33

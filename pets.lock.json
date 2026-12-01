@@ -260,6 +260,69 @@
           }
         ]
       }
+    },
+    "brrrnie": {
+      "sha256": "c13ff467c4b41722984fe7ad2fcf93eed0567417a8d6f0a62b11cc3adc26215a",
+      "bytes": 72493,
+      "animationMap": {
+        "walk": "walk",
+        "run": "run",
+        "graze": "graze",
+        "sleep": [
+          "sleep",
+          "sleep loop"
+        ],
+        "alert": "alert",
+        "turn": "turn",
+        "trip": "trip",
+        "sit": "sit",
+        "dizzy": "dizzy",
+        "chew": "chew",
+        "arrive": "arrive",
+        "leave": "leave",
+        "hop": "hop",
+        "lie": "lie",
+        "carried": "carried",
+        "land": "land"
+      },
+      "overlays": {
+        "21": [
+          {
+            "tile": 56,
+            "x": 3,
+            "y": 14,
+            "w": 7,
+            "h": 7
+          }
+        ],
+        "22": [
+          {
+            "tile": 56,
+            "x": 4,
+            "y": 13,
+            "w": 7,
+            "h": 7
+          }
+        ],
+        "23": [
+          {
+            "tile": 56,
+            "x": 5,
+            "y": 8,
+            "w": 7,
+            "h": 7
+          }
+        ],
+        "24": [
+          {
+            "tile": 57,
+            "x": 7,
+            "y": 3,
+            "w": 9,
+            "h": 8
+          }
+        ]
+      }
     }
   }
 }

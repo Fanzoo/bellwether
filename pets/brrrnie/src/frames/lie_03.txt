@@ -1,0 +1,5 @@
+# lie 3 of 3: turning to look at you.
+part base_squash 10 32
+part head_front 10 12
+part nose_front 17 27
+part scarf_front 12 32

@@ -1,0 +1,7 @@
+# sleep loop 2 of 3: breathing in, a ripple.
+part puddle_wide 2 34
+part head_blink 10 16
+part nose 5 31
+part scarf 12 33
+part twig_flat 31 32
+part drop 0 31

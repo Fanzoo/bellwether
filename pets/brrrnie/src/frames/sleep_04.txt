@@ -1,0 +1,8 @@
+# sleep 4 of 7: the base gone.
+part puddle 5 34
+part mid_slump 12 30
+part head_blink 10 11
+part nose 5 26
+part scarf 12 31
+part twig_flat 0 33
+part drip 31 27

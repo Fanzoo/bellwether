@@ -1,0 +1,9 @@
+# run 3 of 4: skimming, snow flying.
+part stick_right 23 20
+part base 12 29
+part mid 12 22
+part head 6 3
+part nose 1 18
+part scarf_fly 8 23
+part stick_right 20 25
+part spray 34 33

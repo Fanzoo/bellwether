@@ -1,0 +1,10 @@
+# mid front
+..oooooooooo..
+.oWWWWWWWWWao.
+oWWWWWWWWWWWao
+oWWWWWqqWWWWao
+oWWWWWqqWWWaao
+oWWWWWWWWWWabo
+oaWWWWqqWWaabo
+.oaaaaaaabbbo.
+..oooooooooo..

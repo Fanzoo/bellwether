@@ -1,0 +1,9 @@
+# graze 3 of 4: it grows.
+part stick_right 23 23
+part base 14 29
+part mid 14 23
+part head 7 10
+part nose 2 25
+part scarf 10 29
+part ball_big 0 34
+part stick_left 5 28

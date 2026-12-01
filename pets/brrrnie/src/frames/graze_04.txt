@@ -1,0 +1,9 @@
+# graze 4 of 4: a proud blink.
+part stick_right 23 23
+part base 14 29
+part mid 14 23
+part head_blink 8 8
+part nose 3 23
+part scarf 11 27
+part ball_big 0 34
+part stick_left 5 28

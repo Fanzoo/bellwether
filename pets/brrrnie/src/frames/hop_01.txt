@@ -1,0 +1,8 @@
+# hop 1 of 4: a crouch.
+part stick_right 22 24
+part base_squash 10 32
+part mid 14 24
+part head 10 5
+part nose 5 20
+part scarf 12 25
+part stick_left 7 25

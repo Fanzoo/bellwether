@@ -1,0 +1,5 @@
+# lie 1 of 3: resting half melted, awake.
+part base_squash 10 32
+part head 10 12
+part nose 5 27
+part scarf 12 32

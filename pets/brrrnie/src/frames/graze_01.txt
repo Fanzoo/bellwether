@@ -1,0 +1,9 @@
+# graze 1 of 4: bending to a little snowball.
+part stick_right 23 23
+part base 14 29
+part mid 14 23
+part head 8 6
+part nose 3 21
+part scarf 11 25
+part ball_small 1 36
+part stick_left 5 28

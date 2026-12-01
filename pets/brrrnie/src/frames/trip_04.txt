@@ -1,0 +1,8 @@
+# trip 4 of 5: hoisting it back.
+part stick_right 24 20
+part base 15 29
+part mid 17 22
+part scarf 15 22
+part head_blink 6 6
+part nose 1 21
+part stick_left 7 20

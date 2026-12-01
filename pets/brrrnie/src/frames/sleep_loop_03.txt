@@ -1,0 +1,7 @@
+# sleep loop 3 of 3: settling.
+part puddle_wide 2 34
+part head_blink 10 17
+part nose 5 32
+part scarf 12 33
+part twig_flat 30 33
+part spray_small 34 29
