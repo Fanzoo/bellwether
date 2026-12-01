@@ -1,0 +1,13 @@
+# The far leg, a shade darker, two pixels longer.
+..oVXXo
+..oVXXo
+..oVXXo
+..oVXXo
+..oVXXo
+..oVXXo
+..oVXXo
+..oVXXo
+..oVXXo
+.oZZZZo
+oZZZZZo
+ooooooo

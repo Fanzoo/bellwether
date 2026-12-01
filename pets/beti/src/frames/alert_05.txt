@@ -1,0 +1,10 @@
+# alert 5 of 5: arms still up, roaring.
+part leg_front 13 30
+part leg_front 13 33
+part leg_front 21 30
+part leg_front 21 33
+part arm_up_left 6 15
+part arm_up_right 28 15
+part body_front_tall 11 19
+part head_front_roar 10 5
+part bang 36 5

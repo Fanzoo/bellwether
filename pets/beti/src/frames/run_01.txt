@@ -1,0 +1,8 @@
+# run 1 of 4: the near foot strikes ahead, the far one pushing off.
+part arm_far_side 6 21
+part leg_long_far 21 29
+part leg_long 9 30
+part body_up 12 19
+part head 8 5
+part arm_back 17 20
+part spray_small 34 36

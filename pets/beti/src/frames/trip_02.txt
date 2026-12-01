@@ -1,0 +1,7 @@
+# trip 2 of 5: pitching onto its nose.
+part leg_far 28 22
+part body_lie 8 27
+part leg 24 21
+part head 3 19
+part arm_fwd 0 30
+part spray 0 35

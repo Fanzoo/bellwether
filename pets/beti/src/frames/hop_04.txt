@@ -1,0 +1,6 @@
+# hop 4 of 4: reaching down.
+part leg_long_far_tall 19 28
+part leg_long_tall 12 28
+part body_up 13 16
+part head 10 2
+part arm_hang 18 18

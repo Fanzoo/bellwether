@@ -1,0 +1,5 @@
+# sit 2 of 3: sitting, a big foot out in front.
+part sole 6 34
+part body_up 15 26
+part head 12 12
+part arm_hang 20 28

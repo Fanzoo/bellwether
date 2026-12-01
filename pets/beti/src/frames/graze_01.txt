@@ -1,0 +1,7 @@
+# graze 1 of 4: a snow cone.
+part leg_long_far 19 30
+part leg_long 12 30
+part body_up 13 19
+part head 10 5
+part cone 3 22
+part arm_fwd 8 23

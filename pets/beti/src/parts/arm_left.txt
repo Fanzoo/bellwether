@@ -1,0 +1,11 @@
+# arm left
+..oooo
+.oUUUo
+oUUUUo
+oUUUVo
+oUUVo.
+oUVo..
+oUVo..
+oZZZo.
+oZZZo.
+.ooo..

@@ -1,0 +1,85 @@
+{
+  "comment": "Every colour beti uses (pets/SPEC.md). '.' is transparent. The helmet is drawn only in the three mask tones, which the strip recolours to the session colour.",
+  "colours": [
+    {
+      "char": "1",
+      "hex": "#730073",
+      "role": "mask-dark"
+    },
+    {
+      "char": "2",
+      "hex": "#b300b3",
+      "role": "mask-mid"
+    },
+    {
+      "char": "3",
+      "hex": "#ff7aff",
+      "role": "mask-light"
+    },
+    {
+      "char": "o",
+      "hex": "#1e2620",
+      "role": "outline"
+    },
+    {
+      "char": "g",
+      "hex": "#8e9096",
+      "role": "goggle-frame"
+    },
+    {
+      "char": "l",
+      "hex": "#cfe3ee",
+      "role": "goggle-lens"
+    },
+    {
+      "char": "t",
+      "hex": "#4a3b33",
+      "role": "strap"
+    },
+    {
+      "char": "e",
+      "hex": "#ffffff",
+      "role": "eye"
+    },
+    {
+      "char": "U",
+      "hex": "#e8f3fa",
+      "role": "fur"
+    },
+    {
+      "char": "V",
+      "hex": "#cce1f0",
+      "role": "fur-shade"
+    },
+    {
+      "char": "X",
+      "hex": "#a8b7cf",
+      "role": "fur-deep"
+    },
+    {
+      "char": "Z",
+      "hex": "#78b1f6",
+      "role": "skin"
+    },
+    {
+      "char": "q",
+      "hex": "#273342",
+      "role": "eye-dark"
+    },
+    {
+      "char": "y",
+      "hex": "#ffe27a",
+      "role": "star"
+    },
+    {
+      "char": "c",
+      "hex": "#d9a766",
+      "role": "cone"
+    },
+    {
+      "char": "i",
+      "hex": "#f08aa0",
+      "role": "syrup"
+    }
+  ]
+}

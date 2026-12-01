@@ -1,0 +1,19 @@
+# The head from the front, eyes wide.
+......oooooooo......
+....oo33333333oo....
+...o332222222233o...
+..o32222222222223o..
+.o3ogggggoogggggo3o.
+.o3ogelllooelllgo3o.
+.o3ogllllttllllgo3o.
+.o2oogggoooogggoo2o.
+o32oUUUUUUUUUUUUo23o
+o32oUqqZZUUZZqqUo23o
+o32oZqeZZZZZZqeZo23o
+o21oZqqZZZZZZqqZo21o
+o21oZZZZZqqZZZZZo21o
+o21oZZZZZqqZZZZZo21o
+.o1oZZqqqqqqqqZZo1o.
+..o1UZZeZZZZeZZU1o..
+...o11oUUUUVoo11o...
+....oo1111111111o...

@@ -1,0 +1,7 @@
+# graze 2 of 4: taking a bite.
+part leg_long_far 19 30
+part leg_long 12 30
+part body_up 13 19
+part head_munch 9 6
+part cone 3 20
+part arm_fwd 8 21

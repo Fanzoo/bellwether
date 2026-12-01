@@ -1,0 +1,4 @@
+# lie 1 of 3: lying down, awake.
+part body_lie 9 29
+part head 4 18
+part paw 3 36

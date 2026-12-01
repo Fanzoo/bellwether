@@ -1,0 +1,4 @@
+# sleep loop 3 of 3: a snore.
+part body_lie 9 29
+part head_munch 4 22
+part paw 3 36

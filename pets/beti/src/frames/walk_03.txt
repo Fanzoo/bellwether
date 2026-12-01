@@ -1,0 +1,7 @@
+# walk 3 of 4: a step with the far foot, the arm swinging forward.
+part arm_far_side 23 22
+part leg_long_far 10 30
+part leg_long 19 30
+part body_up 13 19
+part head 10 5
+part arm_fwd 6 21

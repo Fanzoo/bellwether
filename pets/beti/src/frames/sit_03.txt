@@ -1,0 +1,5 @@
+# sit 3 of 3: a happy blink.
+part sole 6 34
+part body_up 15 26
+part head_blink 12 12
+part arm_hang 20 28

@@ -1,0 +1,9 @@
+# carried 3 of 3: swinging right, kicking.
+part leg_front 13 26
+part leg_front 13 29
+part leg_front 21 26
+part leg_front 21 29
+part arm_left 8 17
+part arm_right 28 17
+part body_front_tall 12 14
+part head_front 11 0

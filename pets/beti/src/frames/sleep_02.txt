@@ -1,0 +1,4 @@
+# sleep 2 of 4: eyes closing.
+part body_lie 9 29
+part head_blink 4 19
+part paw 3 36

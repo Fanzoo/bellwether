@@ -330,6 +330,8 @@ top hat instead. None carries a religious symbol.
   sliding.
 - **`bobbin`, a penguin:** a round navy-backed body with a white breast and face, a short
   orange beak, pink cheeks, flippers, orange webbed feet and a striped scarf.
+- **`beti`, a yeti:** a chunky, shaggy white-furred body, a pale blue face, hands and
+  feet, a wide mouth with two small teeth. Friendly, never fierce.
 
 `bobbin` as drawn (53 frames):
 
@@ -368,3 +370,16 @@ top hat instead. None carries a religious symbol.
 - **trip** (5): the head wobbles, comes off, lands with crossed-out eyes, and is hoisted
   back for a happy blink.
 - **sit** (3), **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of its own).
+
+`beti` as drawn (53 frames):
+
+- **walk** (4) and **arrive**: upright on two long legs, striding with swinging arms.
+- **run** (4) and **leave**: a quick upright stride, leaning in, arms pumping, one foot
+  always on the ground. The hands never touch the ground.
+- **graze** (4): eating a pink snow cone. **chew** (3): eyes shut, chomping.
+- **sleep** (4) and **sleep loop** (3): lying down, the head sinking onto a paw, a snore;
+  a "z" overlay. **lie** (3): lying awake, blinking, turning to look at you.
+- **turn** (3) and **alert** (8; 5 of its own): a leaping roar with both arms up and a "!".
+- **trip** (5): pitching onto its nose, stars, pushing up, a happy blink.
+- **sit** (3): sitting with a big foot out in front.
+- **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of its own).

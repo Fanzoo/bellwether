@@ -1,0 +1,4 @@
+# lie 3 of 3: turning to look at you.
+part body_lie 9 29
+part head_front 5 18
+part paw 8 36
