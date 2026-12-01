@@ -421,3 +421,23 @@ As drawn (53 frames):
   both arms raised and a "!".
 - **trip** (5): the tail snags, a tumble, stars, puffing back up.
 - **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of its own).
+
+## The Oktoberfest pets (`bavaria`)
+
+Cheerful cartoon people. Bavaria wears the same flight helmet with goggles as the others,
+drawn as on the sheep.
+
+- **`bavaria`:** a woman in a dirndl: a dark blue bodice, a red skirt, a white blouse and
+  apron, boots, and two blonde braids with ribbons below the helmet.
+
+`bavaria` as drawn (53 frames):
+
+- **walk** (4): a short stride. **run** (4): a longer, leaning stride, a braid swinging out
+  behind.
+- **graze** (4): eating a pretzel. **chew** (3): eyes shut, chomping.
+- **sleep** (4) and **sleep loop** (3): lying down, the head sinking; a "z" overlay.
+  **lie** (3): lying awake, turning to look at you.
+- **turn** (3) and **alert** (8; 5 of its own): a leaping twirl, the skirt flared, and a "!".
+- **trip** (5): a boot catches, a pitch forward, stars, pushing up, a happy blink.
+- **arrive** plays the walk frames and **leave** the run frames.
+- **sit** (3), **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of its own).

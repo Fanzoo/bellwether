@@ -1,0 +1,12 @@
+# alert 3 of 5: a leaping twirl, the skirt flared, a "!".
+part leg_front 14 26
+part leg_front 14 29
+part leg_front 22 26
+part leg_front 22 29
+part arm_up_left 6 15
+part arm_up_right 27 15
+part body_front_flare 9 18
+part head_front_wide 10 3
+part braid_left 8 15
+part braid_right 28 15
+part bang 36 2

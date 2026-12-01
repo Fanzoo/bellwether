@@ -1,0 +1,8 @@
+# chew 2 of 3: chomping.
+part braid_far 23 22
+part leg 20 32
+part leg 14 32
+part body 12 23
+part head_munch 10 7
+part braid 20 20
+part arm_hang 17 23
