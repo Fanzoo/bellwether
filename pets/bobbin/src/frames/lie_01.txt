@@ -1,0 +1,7 @@
+# lie 1 of 3: lying on the belly, awake.
+part foot_trail 34 30
+part body_slide 6 28
+part wing_back 22 32
+part head 4 17
+part scarf 7 32
+part beak 1 28

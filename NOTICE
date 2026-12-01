@@ -14,11 +14,14 @@ desktopPet (Adrianotiger/desktopPet), MIT licence
   redistributed version"). No desktopPet code is copied into bellwether.
 
 Bellwether's own pets (pets/), CC0-1.0
-  Bundled pets (the sheep "bellwether", the aviator goose "brah" and the zombie aviator
-  "bryan"), CC0-1.0.
+  Bundled pets (the sheep "bellwether", the aviator goose "brah", the zombie aviator
+  "bryan" and the penguin "bobbin"), CC0-1.0.
   The art in pets/ was made by an AI coding agent under the direction of the project's
-  maintainer, from a written specification (pets/SPEC.md). It was drawn as text pixel
-  sources (pets/*/src/) and built by scripts/build-pet.mjs. No third-party art was
+  maintainer, from a written specification (pets/SPEC.md); the pets added after "bryan"
+  were made the same way under the direction of a contributor, from written
+  descriptions and review feedback, and reuse some of the earlier pets' parts. It was
+  drawn as text pixel sources (pets/*/src/) and built by scripts/build-pet.mjs. No
+  third-party art was
   used: nothing was traced, copied or adapted from any image, the mood references the
   maintainer looked at were not given to the agent and are not in this repository, and
   neither the eSheep art nor Untitled Goose Game's goose was used. Machine-made art may

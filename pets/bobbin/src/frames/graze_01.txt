@@ -1,0 +1,9 @@
+# graze 1 of 4: bending toward a fish on the ice.
+part foot_far 21 37
+part foot 12 37
+part body 11 22
+part scarf 11 26
+part wing 19 28
+part head 8 13
+part beak 3 24
+part fish 0 35

@@ -1,0 +1,10 @@
+# land 1 of 1: feet reaching for the ground.
+part leg_far 23 34
+part foot_far 21 37
+part leg 14 34
+part foot 12 37
+part body 11 19
+part head 10 5
+part beak 5 16
+part scarf 11 20
+part wing_flap 20 22

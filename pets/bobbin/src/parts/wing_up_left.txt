@@ -1,0 +1,8 @@
+# Front view: the flipper on the left, raised.
+.oo...
+oPPo..
+oSPPo.
+.oSPPo
+..oSPo
+...oPo
+....oo

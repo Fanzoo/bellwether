@@ -1,0 +1,10 @@
+# hop 3 of 4: tucked at the top, eyes shut in glee.
+part leg_far 24 28
+part foot_far 22 31
+part leg 15 28
+part foot 13 31
+part body 11 15
+part head_blink 10 1
+part beak 5 12
+part scarf 11 16
+part wing_flap 20 17

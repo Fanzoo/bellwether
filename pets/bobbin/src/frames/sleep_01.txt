@@ -1,0 +1,7 @@
+# sleep 1 of 4: settled on the belly, still awake.
+part foot_trail 34 30
+part body_slide 6 28
+part wing_back 22 32
+part head 5 16
+part scarf 8 31
+part beak 2 27

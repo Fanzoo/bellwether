@@ -313,3 +313,35 @@ and approved both review rounds (2026-10-28).
 Round 1 drew walk, turn, sit and arrive; round 2 the other behaviours: 17 animations, 57
 frames. From the front the eyes are bigger (one wide, one droopy) so the face reads at
 strip size; the profile keeps the small droopy eye.
+
+## The winter pets (`bobbin`, `brrrnie`, `beti`, `barnaby`)
+
+Four winter pets wearing the same flight helmet with goggles as the others, drawn as on the
+sheep, so the session colour sits where it does on every pet. None carries a religious
+symbol.
+
+- **`bobbin`, a penguin:** a round navy-backed body with a white breast and face, a short
+  orange beak, pink cheeks, flippers, orange webbed feet and a striped scarf.
+
+`bobbin` as drawn (53 frames):
+
+- **walk** (4) and **arrive**: a waddle, rocking a pixel forward and back on the contact
+  frames and rising a pixel when passing, the far foot a shade darker.
+- **run** (4) and **leave**: a belly slide, the head up, flippers swept back, the scarf
+  streaming, a foot trailing and puffs of snow behind.
+- **graze** (4): bending to peck at a small fish on the ice, and a happy blink.
+- **chew** (3): head up, eyes shut, the beak working.
+- **sleep** (4) and **sleep loop** (3): settling on the belly, then rolled onto its back,
+  the beak to the sky, the belly rising a pixel with each breath; a "z" overlay.
+- **lie** (3): on the belly, awake, blinking, turning to look at you.
+- **turn** (3): side, the head turned to you, then facing you; **alert** (8; 5 of its own):
+  wide eyes, a crouch, a jump with flippers up and a "!", a squashed landing, then turn
+  backwards.
+- **trip** (5): a foot catches, beak first with the tail up, flat with crossed-out eyes,
+  pushing up, a happy blink.
+- **sit** (3): settling, then sitting back with the sole of a foot stuck out in front,
+  and a happy blink.
+- **dizzy** (4): swaying, crossed-out eyes, two stars round the helmet. **hop** (4):
+  crouch, spring, tuck at the top, reach down.
+- **carried** (3): lifted, flippers out, feet dangling and swinging. **land** (3; 1 of its
+  own): feet reaching down, the crouch, standing side on.

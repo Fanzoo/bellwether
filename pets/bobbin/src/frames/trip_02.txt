@@ -1,0 +1,8 @@
+# trip 2 of 5: beak first, the tail up.
+part foot_trail 33 20
+part body_slide 8 24
+part wing_flap 22 24
+part head 4 20
+part scarf 7 33
+part beak 1 31
+part spray 0 35

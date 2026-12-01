@@ -1,0 +1,4 @@
+# The far foot, a shade darker. Its last row is the ground when planted.
+..oooo.
+.oxxxxo
+ooooooo

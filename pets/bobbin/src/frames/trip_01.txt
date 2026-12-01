@@ -1,0 +1,10 @@
+# trip 1 of 5: a foot catches.
+part leg_far 23 32
+part foot_far 21 35
+part leg 12 34
+part foot 10 37
+part body 9 21
+part head 6 11
+part beak 1 22
+part scarf 9 22
+part wing_flap 18 24

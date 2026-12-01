@@ -1,0 +1,10 @@
+# walk 3 of 4 (contact): the far foot forward, rocking back.
+part leg_far 12 35
+part foot_far 10 37
+part leg 25 35
+part foot 23 37
+part body 12 22
+part head 11 8
+part beak 6 19
+part scarf 12 23
+part wing 19 28

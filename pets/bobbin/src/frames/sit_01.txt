@@ -1,0 +1,7 @@
+# sit 1 of 3: settling, knees bending.
+part body 14 24
+part head 13 10
+part beak 8 21
+part scarf 14 25
+part wing 22 30
+part foot 12 37

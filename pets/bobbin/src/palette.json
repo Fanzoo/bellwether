@@ -1,0 +1,115 @@
+{
+  "comment": "Every colour bobbin uses (pets/SPEC.md). '.' is transparent. The helmet is drawn only in the three mask tones, which the strip recolours to the session colour.",
+  "colours": [
+    {
+      "char": "1",
+      "hex": "#730073",
+      "role": "mask-dark"
+    },
+    {
+      "char": "2",
+      "hex": "#b300b3",
+      "role": "mask-mid"
+    },
+    {
+      "char": "3",
+      "hex": "#ff7aff",
+      "role": "mask-light"
+    },
+    {
+      "char": "o",
+      "hex": "#1e2620",
+      "role": "outline"
+    },
+    {
+      "char": "g",
+      "hex": "#8e9096",
+      "role": "goggle-frame"
+    },
+    {
+      "char": "l",
+      "hex": "#cfe3ee",
+      "role": "goggle-lens"
+    },
+    {
+      "char": "t",
+      "hex": "#4a3b33",
+      "role": "strap"
+    },
+    {
+      "char": "e",
+      "hex": "#ffffff",
+      "role": "eye"
+    },
+    {
+      "char": "P",
+      "hex": "#34435e",
+      "role": "feather"
+    },
+    {
+      "char": "Q",
+      "hex": "#222c42",
+      "role": "feather-dark"
+    },
+    {
+      "char": "S",
+      "hex": "#52678a",
+      "role": "feather-light"
+    },
+    {
+      "char": "W",
+      "hex": "#f7fbff",
+      "role": "belly"
+    },
+    {
+      "char": "a",
+      "hex": "#d5e6f2",
+      "role": "belly-shade"
+    },
+    {
+      "char": "q",
+      "hex": "#273342",
+      "role": "eye-dark"
+    },
+    {
+      "char": "p",
+      "hex": "#e8837e",
+      "role": "cheek"
+    },
+    {
+      "char": "r",
+      "hex": "#fc8a51",
+      "role": "beak"
+    },
+    {
+      "char": "Y",
+      "hex": "#ffd75e",
+      "role": "beak-light"
+    },
+    {
+      "char": "R",
+      "hex": "#b74b4b",
+      "role": "scarf"
+    },
+    {
+      "char": "D",
+      "hex": "#8f2430",
+      "role": "scarf-dark"
+    },
+    {
+      "char": "x",
+      "hex": "#b4603c",
+      "role": "foot-far"
+    },
+    {
+      "char": "y",
+      "hex": "#ffe27a",
+      "role": "star"
+    },
+    {
+      "char": "f",
+      "hex": "#7fb0c4",
+      "role": "fish"
+    }
+  ]
+}

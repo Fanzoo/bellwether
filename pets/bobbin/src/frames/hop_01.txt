@@ -1,0 +1,8 @@
+# hop 1 of 4: a crouch.
+part foot_far 21 37
+part foot 12 37
+part body 11 24
+part head 10 10
+part beak 5 21
+part scarf 11 25
+part wing 19 28
