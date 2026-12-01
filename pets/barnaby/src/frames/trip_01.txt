@@ -1,0 +1,11 @@
+# trip 1 of 5: a hoof catches.
+part tail 25 21
+part leg_hoof 26 25
+part leg_hoof 26 28
+part leg_hoof 9 32
+part body 12 24
+part horn 14 4
+part head 7 10
+part horn_near 4 4
+part tongue 6 25
+part arm 2 27

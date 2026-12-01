@@ -1,0 +1,10 @@
+# walk 3 of 4: the far hoof forward.
+part tail 25 26
+part leg_hoof 10 32
+part leg_hoof 23 32
+part body 13 23
+part horn 17 1
+part head 10 7
+part horn_near 7 1
+part tongue 9 22
+part arm 6 27

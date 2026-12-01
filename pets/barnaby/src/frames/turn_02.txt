@@ -1,0 +1,10 @@
+# turn 2 of 3: side on, the head turned to you.
+part tail 25 25
+part leg_hoof 22 32
+part leg_hoof 13 32
+part body 13 23
+part head_front 10 7
+part horn_left 4 1
+part horn_right 26 1
+part tongue_front 18 22
+part arm 7 27

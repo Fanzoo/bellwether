@@ -320,8 +320,8 @@ strip size; the profile keeps the small droopy eye.
 ## The winter pets (`bobbin`, `brrrnie`, `beti`, `barnaby`)
 
 Four winter pets. Three wear the same flight helmet with goggles as the others, drawn as
-on the sheep, so the session colour sits where it does on every pet; `brrrnie` wears a
-top hat instead. None carries a religious symbol.
+on the sheep, so the session colour sits where it does on every pet; `brrrnie` wears a top
+hat instead. None carries a religious symbol. All four have every animation.
 
 - **`brrrnie`, a snowman:** three stacked snowballs (the head, a middle and a wide base),
   a tall top hat with a pale blue band, a carrot nose, coal eyes, mouth and buttons, a
@@ -332,6 +332,10 @@ top hat instead. None carries a religious symbol.
   orange beak, pink cheeks, flippers, orange webbed feet and a striped scarf.
 - **`beti`, a yeti:** a chunky, shaggy white-furred body, a pale blue face, hands and
   feet, a wide mouth with two small teeth. Friendly, never fierce.
+- **`barnaby`, a Krampus:** a small, cheeky cartoon imp, never frightening: warm brown
+  fur (light enough to read on a dark wallpaper), two curled horns that rise from above
+  the helmet, yellow eyes, small fangs, a lolling tongue, a chain with a bell, hooves and
+  a thin tail.
 
 `bobbin` as drawn (53 frames):
 
@@ -383,3 +387,15 @@ top hat instead. None carries a religious symbol.
 - **trip** (5): pitching onto its nose, stars, pushing up, a happy blink.
 - **sit** (3): sitting with a big foot out in front.
 - **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of its own).
+
+`barnaby` as drawn (53 frames):
+
+- **walk** (4) and **arrive**: a prancing walk on two hooves. **run** (4) and **leave**:
+  an upright two-legged run, leaning in, both hooves leaving the ground.
+- **graze** (4): munching from a paper cone of roasted chestnuts. **chew** (3): eyes shut, chomping.
+- **sleep** (4) and **sleep loop** (3): curled on its belly, the head sinking, the tail
+  flicking; a "z" overlay. **lie** (3): lying awake, turning to look at you.
+- **turn** (3) and **alert** (8; 5 of its own): a jump with arms up, the horns swept out,
+  and a "!".
+- **trip** (5): pitching onto its nose, stars, pushing up, a cheeky blink.
+- **sit** (3), **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of its own).

@@ -1,0 +1,10 @@
+# sit 1 of 3: settling.
+part tail 26 28
+part leg_hoof 14 32
+part leg_hoof 8 32
+part body 14 26
+part horn 18 4
+part head 11 10
+part horn_near 8 4
+part tongue 10 25
+part arm 10 32

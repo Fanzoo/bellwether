@@ -1,0 +1,8 @@
+# sleep 1 of 4: curling up, still awake.
+part tail 28 27
+part body_long 11 29
+part horn 12 11
+part head 5 17
+part horn_near 2 11
+part hoof_tuck 4 36
+part hoof_tuck 23 36

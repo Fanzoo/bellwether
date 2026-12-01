@@ -1,0 +1,11 @@
+# alert 4 of 5: a heavy landing.
+part leg_hoof_front 13 32
+part leg_hoof_front 22 32
+part body_front 12 24
+part head_front_blink 10 9
+part horn_left 4 3
+part horn_right 26 3
+part tongue_front 18 24
+part bang 36 15
+part spray_small 1 36
+part spray_small 34 36

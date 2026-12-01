@@ -1,0 +1,19 @@
+# The head from the front, eyes shut.
+......oooooooo......
+....oo33333333oo....
+...o332222222233o...
+..o32222222222223o..
+.o3ogggggoogggggo3o.
+.o3ogelllooelllgo3o.
+.o3ogllllttllllgo3o.
+.o2oogggoooogggoo2o.
+o32ofFFFffffFFffo23o
+o32offffffffffffo23o
+o32offffdffdffffo23o
+o21ofooofvvfooofo21o
+o21offffvvvvffffo21o
+o21offfffddfffffo21o
+.o1offeddddddeffo1o.
+..o1ffffffffffdo1o..
+...o11odffddoo11o...
+....oo1111111111o...

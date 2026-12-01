@@ -1,0 +1,13 @@
+# run 4 of 4: airborne again.
+part tail 24 18
+part leg_hoof 13 26
+part leg_hoof 13 29
+part leg_hoof 19 24
+part leg_hoof 19 27
+part body 12 22
+part horn 14 0
+part head 7 6
+part horn_near 4 0
+part tongue 6 21
+part arm 6 24
+part spray_small 33 35

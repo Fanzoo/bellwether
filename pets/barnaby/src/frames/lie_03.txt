@@ -1,0 +1,8 @@
+# lie 3 of 3: turning to look at you.
+part tail 28 27
+part body_long 11 29
+part head_front 7 18
+part horn_low_left 2 17
+part horn_low_right 20 17
+part hoof_tuck 10 36
+part hoof_tuck 23 36

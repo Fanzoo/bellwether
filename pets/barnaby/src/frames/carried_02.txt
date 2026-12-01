@@ -1,0 +1,10 @@
+# carried 2 of 3: swinging left, kicking.
+part leg_hoof_front 13 27
+part leg_hoof_front 22 27
+part leg_hoof_front 13 30
+part leg_hoof_front 22 30
+part body_front 11 18
+part head_front 9 3
+part horn_low_left 3 1
+part horn_low_right 23 1
+part tongue_front 17 18

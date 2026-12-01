@@ -1,0 +1,120 @@
+{
+  "comment": "Every colour barnaby uses (pets/SPEC.md). '.' is transparent. The helmet is drawn only in the three mask tones, which the strip recolours to the session colour.",
+  "colours": [
+    {
+      "char": "1",
+      "hex": "#730073",
+      "role": "mask-dark"
+    },
+    {
+      "char": "2",
+      "hex": "#b300b3",
+      "role": "mask-mid"
+    },
+    {
+      "char": "3",
+      "hex": "#ff7aff",
+      "role": "mask-light"
+    },
+    {
+      "char": "o",
+      "hex": "#1e2620",
+      "role": "outline"
+    },
+    {
+      "char": "g",
+      "hex": "#8e9096",
+      "role": "goggle-frame"
+    },
+    {
+      "char": "l",
+      "hex": "#cfe3ee",
+      "role": "goggle-lens"
+    },
+    {
+      "char": "t",
+      "hex": "#4a3b33",
+      "role": "strap"
+    },
+    {
+      "char": "e",
+      "hex": "#ffffff",
+      "role": "fang"
+    },
+    {
+      "char": "f",
+      "hex": "#846666",
+      "role": "fur"
+    },
+    {
+      "char": "F",
+      "hex": "#ab7f68",
+      "role": "fur-light"
+    },
+    {
+      "char": "d",
+      "hex": "#5a3d31",
+      "role": "fur-dark"
+    },
+    {
+      "char": "h",
+      "hex": "#d8c7a0",
+      "role": "horn"
+    },
+    {
+      "char": "i",
+      "hex": "#a38b65",
+      "role": "horn-shade"
+    },
+    {
+      "char": "y",
+      "hex": "#ffcf3a",
+      "role": "eye-glow"
+    },
+    {
+      "char": "q",
+      "hex": "#273342",
+      "role": "hoof"
+    },
+    {
+      "char": "R",
+      "hex": "#b74b4b",
+      "role": "tongue"
+    },
+    {
+      "char": "D",
+      "hex": "#8f2430",
+      "role": "tongue-dark"
+    },
+    {
+      "char": "c",
+      "hex": "#b9bec6",
+      "role": "chain"
+    },
+    {
+      "char": "v",
+      "hex": "#c29d8c",
+      "role": "muzzle"
+    },
+    {
+      "char": "Y",
+      "hex": "#ffd75e",
+      "role": "bell"
+    },
+    {
+      "char": "n",
+      "hex": "#8d3c2d",
+      "role": "chestnut"
+    },
+    {
+      "char": "N",
+      "hex": "#c4704a",
+      "role": "chestnut-light"
+    },
+    {
+      "char": "W",
+      "hex": "#f4f8fb",
+      "role": "snow"
+    }
+  ]
+}

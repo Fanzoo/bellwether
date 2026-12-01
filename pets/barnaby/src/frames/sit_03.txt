@@ -1,0 +1,10 @@
+# sit 3 of 3: a cheeky blink.
+part tail 26 30
+part leg_hoof 14 32
+part leg_hoof 8 32
+part body 14 28
+part horn 18 6
+part head_blink 11 12
+part horn_near 8 6
+part tongue 10 27
+part arm 10 32

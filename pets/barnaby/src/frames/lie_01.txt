@@ -1,0 +1,9 @@
+# lie 1 of 3: lying down, awake.
+part tail 28 27
+part body_long 11 29
+part horn 12 12
+part head 5 18
+part horn_near 2 12
+part tongue 5 33
+part hoof_tuck 4 36
+part hoof_tuck 23 36

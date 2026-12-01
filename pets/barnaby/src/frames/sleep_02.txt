@@ -1,0 +1,8 @@
+# sleep 2 of 4: eyes closing.
+part tail 28 27
+part body_long 11 29
+part horn 12 13
+part head_blink 5 19
+part horn_near 2 13
+part hoof_tuck 4 36
+part hoof_tuck 23 36
