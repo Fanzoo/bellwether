@@ -99,9 +99,15 @@ fn bundled_overlays(folder: &str) -> Value {
 /// What the strip draws under a grazing pet: config.json's `pets.ground.<name>`, else a
 /// bundled pet's own (from its pin), else grass.
 fn pet_ground(config: &Value, folder: &str) -> &'static str {
-    let own = || pin(folder).ok().filter(|(_, bundled)| *bundled).and_then(|(p, _)| p.get("ground").cloned());
-    let chosen = config.pointer(&format!("/pets/ground/{folder}")).cloned().or_else(own);
-    match chosen.as_ref().and_then(Value::as_str) {
+    let bundled = pin(folder).ok().filter(|(_, bundled)| *bundled).map(|(p, _)| p);
+    ground_choice(config, folder, bundled.as_ref())
+}
+
+/// [`pet_ground`], given the pet's pin if it is a bundled one.
+fn ground_choice(config: &Value, folder: &str, bundled_pin: Option<&Value>) -> &'static str {
+    let own = || bundled_pin.and_then(|p| p.get("ground"));
+    let chosen = config.pointer(&format!("/pets/ground/{folder}")).or_else(own);
+    match chosen.and_then(Value::as_str) {
         Some("snow") => "snow",
         Some("none") => "none",
         _ => "grass",
@@ -1697,19 +1703,35 @@ mod tests {
         let _ = std::fs::remove_dir_all(&res);
     }
 
-    /// Plan D8, milestone M10a: a bundled pet loads from the checkout (a repository build)
-    /// or the app's Resources only while it matches the "bundled" pin compiled in, and
-    /// brings its own map of all 14 behaviours; a fetched pet has no such map.
     #[test]
     fn a_pets_ground_is_the_configs_choice_else_grass() {
         let config = serde_json::json!({ "pets": { "ground": { "brah": "snow", "bryan": "none", "tiny": "lava" } } });
         assert_eq!(pet_ground(&config, "brah"), "snow");
         assert_eq!(pet_ground(&config, "bryan"), "none");
         assert_eq!(pet_ground(&config, "tiny"), "grass", "an unknown value");
-        assert_eq!(pet_ground(&config, "bellwether"), "grass", "not set");
+        assert_eq!(ground_choice(&config, "bellwether", Some(&serde_json::json!({}))), "grass", "not set");
         assert_eq!(pet_ground(&serde_json::json!({}), "brah"), "grass");
     }
 
+    #[test]
+    fn a_bundled_pets_own_ground_applies_unless_the_config_chooses() {
+        let unset = serde_json::json!({});
+        for own in ["grass", "snow", "none"] {
+            let pin = serde_json::json!({ "ground": own });
+            assert_eq!(ground_choice(&unset, "brah", Some(&pin)), own);
+        }
+        let snow = serde_json::json!({ "ground": "snow" });
+        let config = serde_json::json!({ "pets": { "ground": { "brah": "none", "bryan": "grass" } } });
+        assert_eq!(ground_choice(&config, "brah", Some(&snow)), "none", "the config wins");
+        assert_eq!(ground_choice(&config, "bryan", Some(&snow)), "grass", "even back to grass");
+        assert_eq!(ground_choice(&config, "bellwether", Some(&snow)), "snow", "another pet's choice");
+        assert_eq!(ground_choice(&unset, "brah", Some(&serde_json::json!({ "ground": "lava" }))), "grass", "an unknown value");
+        assert_eq!(ground_choice(&unset, "tiny", None), "grass", "not a bundled pet");
+    }
+
+    /// Plan D8, milestone M10a: a bundled pet loads from the checkout (a repository build)
+    /// or the app's Resources only while it matches the "bundled" pin compiled in, and
+    /// brings its own map of all 14 behaviours; a fetched pet has no such map.
     #[test]
     fn bundled_pets_load_by_their_pin_and_bring_their_own_map() {
         let checkout = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap();
