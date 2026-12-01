@@ -126,6 +126,7 @@ all (the app ignores `brain.nodePath` and `autostart` there). For example:
 
 - `bubble.detail: "tool"` makes a bubble say only `Bash?`, never the command.
 - `bubble.redactPatterns` adds your own patterns to hide in bubbles.
+- `pets.ground` changes what a pet grazes on. See [Grass, snow or nothing](#grass-snow-or-nothing).
 - `pets.tint: "whole"` colours the whole pet instead. By default only the pet's magenta
   parts take the session colour: the helmet on Bellwether's sheep, the horns on an eSheep.
   An imported pet with nothing drawn in magenta shows no session colour unless you set
@@ -137,6 +138,23 @@ all (the app ignores `brain.nodePath` and `autostart` there). For example:
 The strip reads `config.json` when it starts: run `bellwether shell restart` after
 editing it. The `bubble` and `behaviour` keys belong to the brain, which reads them when it
 starts (at your next login). `bellwether doctor` says if the file has a mistake.
+
+#### Grass, snow or nothing
+
+While a pet grazes or chews, the strip draws a small tuft under its mouth. **Grass is the
+default.** You can override it for any pet, by name, with `"grass"`, `"snow"` or `"none"`
+(nothing is drawn):
+
+```
+{
+  "pets": { "ground": { "brah": "snow", "bryan": "none" } }
+}
+```
+
+Your setting wins over a pet's own: a bundled pet may name a different default in its
+`pet.json` ([`pets/SPEC.md`](pets/SPEC.md)), and any pet that names none gets grass. An
+imported pet gets grass unless you set it here. Like other `pets` settings, it applies
+after `bellwether shell restart`.
 
 **Pets.** The default pet is Bellwether's own sheep, in a flight helmet that takes the
 session's colour. You can use any pet in the

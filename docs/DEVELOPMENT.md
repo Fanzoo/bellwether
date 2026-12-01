@@ -214,7 +214,9 @@ pink, in the order sessions get them. To tint the whole sheep instead, as before
 the new colours; doctor says so, and your file is left alone.
 
 **Grazing:** a sheep (or lamb) that is eating gets a small tuft of grass under its
-snout. It fades in, and fades out a moment after the sheep moves on.
+snout. It fades in, and fades out a moment after the sheep moves on. A pet can have snow
+or nothing instead: config.json's `pets.ground.<name>` wins, else a bundled pet's own
+`"ground"` in its pet.json (copied into its pin), else grass.
 
 **The Dock:**
 - With the Dock shown at the bottom, the strip sits just above it.

@@ -1,7 +1,8 @@
 /**
- * A tuft of grass under a grazing sheep's mouth (Milestone 10). Drawn by
- * code in the pet's own pixel style (no art file): a 9×6 pattern of blades in three
- * greens, scaled by whole sprite pixels like the sheep, and pre-rendered once per size.
+ * A tuft of grass under a grazing sheep's mouth (Milestone 10), or whatever ground the
+ * pet asks for: grass, a heap of snow, or nothing (`pets.ground`). Drawn by code in the
+ * pet's own pixel style (no art file): a 9×6 pattern in three shades, scaled by whole
+ * sprite pixels like the sheep, and pre-rendered once.
  *
  * Where: on the ground, under the frontmost reach of the grazing animation's frames
  * (the head is lowered there), mirrored with the sheep's facing.
@@ -19,18 +20,33 @@ export const TUFT = [
   'ddddddddd',
 ];
 export const GREENS = { d: [46, 125, 50], m: [67, 160, 71], l: [124, 179, 66] };
+/** A small heap of snow, in the same letters: d shadow, m body, l highlight. */
+export const SNOW = [
+  '.........',
+  '....l....',
+  '..llmm...',
+  '.llmmmlm.',
+  'lmmmdmmmm',
+  'dmddmddmd',
+];
+export const WHITES = { d: [147, 176, 204], m: [214, 230, 242], l: [255, 255, 255] };
+/** What can lie under a grazing pet. 'none' draws nothing, so it has no entry. */
+export const GROUNDS = { grass: { rows: TUFT, colours: GREENS }, snow: { rows: SNOW, colours: WHITES } };
+/** A pet's ground by name; anything unknown or missing is grass, as before the setting. */
+export const groundName = (name) => (name === 'none' || Object.hasOwn(GROUNDS, name) ? name : 'grass');
 export const FADE_IN_MS = 300;
 export const FADE_OUT_MS = 500;
 export const LINGER_MS = 400;
 
 /** RGBA pixels of the tuft at `px` screen pixels per art pixel (mirrored if `flip`). */
-export function tuftPixels(px, flip = false) {
-  const w = TUFT[0].length * px;
-  const h = TUFT.length * px;
+export function tuftPixels(px, flip = false, ground = 'grass') {
+  const { rows, colours } = GROUNDS[ground] ?? GROUNDS.grass;
+  const w = rows[0].length * px;
+  const h = rows.length * px;
   const data = new Uint8ClampedArray(w * h * 4);
-  TUFT.forEach((row, y) => {
+  rows.forEach((row, y) => {
     [...row].forEach((c, x0) => {
-      const rgb = GREENS[c];
+      const rgb = colours[c];
       if (!rgb) return;
       const x = flip ? row.length - 1 - x0 : x0;
       for (let dy = 0; dy < px; dy++) for (let dx = 0; dx < px; dx++) data.set([...rgb, 255], ((y * px + dy) * w + x * px + dx) * 4);
