@@ -1,0 +1,7 @@
+# graze 4 of 4: a happy catch.
+part leg 20 32
+part leg 14 32
+part body 13 23
+part head_blink 10 7
+part ball 1 22
+part arm_hold 7 25

@@ -1,0 +1,6 @@
+# walk 3 of 4: the far foot forward.
+part leg_stride 12 29
+part leg_stride 16 29 flip
+part body 13 23
+part head 10 7
+part arm_fwd 8 23

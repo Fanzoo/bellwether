@@ -1,0 +1,19 @@
+# head front
+.......oooooo.......
+.....oo331133oo.....
+....o3221221223o....
+...o322122212223o...
+..o32212222122223o..
+.o3221222221222223o.
+.o3333333333333333o.
+.o1111111111111111o.
+o32okkkkkkkkkkkko23o
+o32okqqkkkkkkqqko23o
+o32okqekkkkkkqeko23o
+o2o2kqqkkjjkkqqk2o2o
+o22okkkkkkkkkkkko22o
+o21okppkRRRRkppko12o
+.o1okkkkkkkkkkkko1o.
+..o11kkkkkkkkkk11o..
+...oo11kkkkkk11oo...
+.....oo111111oo.....

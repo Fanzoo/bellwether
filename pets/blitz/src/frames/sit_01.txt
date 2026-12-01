@@ -1,0 +1,6 @@
+# sit 1 of 3: settling.
+part leg 20 32
+part leg 14 32
+part body 13 26
+part head 11 10
+part arm_hang 18 26

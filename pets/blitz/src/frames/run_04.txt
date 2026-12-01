@@ -1,0 +1,10 @@
+# run 4 of 4: passing again.
+part leg 14 29
+part leg 14 32
+part leg 17 27
+part leg 17 30
+part body 12 22
+part head 8 6
+part arm_hang 15 21
+part ball 18 24
+part arm_hold 14 27

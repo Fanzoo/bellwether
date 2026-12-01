@@ -1,0 +1,7 @@
+# graze 3 of 4: at the top.
+part leg 20 32
+part leg 14 32
+part body 13 23
+part head 10 7
+part ball 0 6
+part arm_fwd 7 22
