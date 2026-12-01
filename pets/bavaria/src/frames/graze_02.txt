@@ -1,0 +1,9 @@
+# graze 2 of 4: a big bite.
+part braid_far 22 23
+part leg 20 32
+part leg 14 32
+part body 12 23
+part head_munch 9 8
+part braid 19 21
+part pretzel 1 20
+part arm_hold 7 23

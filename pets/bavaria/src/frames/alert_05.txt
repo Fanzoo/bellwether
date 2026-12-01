@@ -1,0 +1,10 @@
+# alert 5 of 5: arms up, still twirling.
+part leg_front 14 34
+part leg_front 22 34
+part arm_up_left 6 20
+part arm_up_right 27 20
+part body_front_flare 9 23
+part head_front_wide 10 8
+part braid_left 8 20
+part braid_right 28 20
+part bang 36 5

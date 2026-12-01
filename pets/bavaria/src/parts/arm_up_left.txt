@@ -1,0 +1,8 @@
+# Front view: the left arm raised.
+.oo....
+okko...
+okkko..
+.okWo..
+..oWWo.
+...oWWo
+....oWo

@@ -23,9 +23,9 @@ pub const MAX_BYTES: u64 = 16 * 1024 * 1024;
 /// Bellwether's own pets (plan D8), in the order the setup window lists them. Their names
 /// are reserved: `pets import` refuses them, so an imported file is never shadowed by a
 /// bundled pet or mistaken for one.
-pub const BUNDLED: [&str; 8] = [
+pub const BUNDLED: [&str; 9] = [
     "bellwether", "brah", "bryan",
-    "bobbin", "brrrnie", "beti", "barnaby", "boo",
+    "bobbin", "brrrnie", "beti", "barnaby", "boo", "bavaria",
 ];
 
 /// The pet the strip draws when config.json has no `pets.default`.

@@ -1,0 +1,9 @@
+# turn 2 of 3: side on, the head turned to you.
+part braid_far 23 22
+part leg 20 32
+part leg 14 32
+part body 12 23
+part head_front 10 7
+part braid_left 8 19
+part braid_right 28 19
+part arm_hang 17 23

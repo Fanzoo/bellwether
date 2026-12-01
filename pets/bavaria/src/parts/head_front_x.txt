@@ -1,0 +1,19 @@
+# The head from the front, dizzy.
+......oooooooo......
+....oo33333333oo....
+...o332222222233o...
+..o32222222222223o..
+.o3ogggggoogggggo3o.
+.o3ogelllooelllgo3o.
+.o3ogllllttllllgo3o.
+.o2oogggoooogggoo2o.
+o32o444444444444o23o
+o32oqkqkkk44kqkqo23o
+o32okqkkkkkkkkqko23o
+o21oqkqkkjjkkqkqo21o
+o21okppkkkkkkppko21o
+o21okkkkRRRRkkkko21o
+.o1okkkkkRRkkkkko1o.
+..o1kkkkkkkkkkko1o..
+...o11okkkkkoo11o...
+....oo1111111111o...

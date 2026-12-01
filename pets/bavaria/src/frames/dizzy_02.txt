@@ -1,0 +1,9 @@
+# dizzy 2 of 4: swaying, stars round the helmet.
+part leg_front 14 34
+part leg_front 22 34
+part body_front 11 23
+part head_front_x 10 8
+part braid_left 8 20
+part braid_right 28 20
+part star 6 1
+part star 33 15

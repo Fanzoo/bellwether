@@ -1,0 +1,12 @@
+# alert 4 of 5: landing mid-twirl.
+part leg_front 14 34
+part leg_front 22 34
+part body_front_flare 9 23
+part arm_side_left 8 23
+part arm_side_right 27 23
+part head_front_blink 10 8
+part braid_left 8 20
+part braid_right 28 20
+part bang 36 4
+part spray 2 35
+part spray 33 35

@@ -1,0 +1,4 @@
+# lie 2 of 3: a blink.
+part body_lie 9 32
+part head_blink 4 18
+part braid 15 30

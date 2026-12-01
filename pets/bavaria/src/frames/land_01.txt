@@ -1,0 +1,10 @@
+# land 1 of 1: boots reaching for the ground.
+part braid_far 23 20
+part leg 20 29
+part leg 20 32
+part leg 13 29
+part leg 13 32
+part body 12 21
+part head 10 5
+part braid 20 18
+part arm_back 16 21

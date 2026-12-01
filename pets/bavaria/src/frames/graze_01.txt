@@ -1,0 +1,9 @@
+# graze 1 of 4: a pretzel.
+part braid_far 23 22
+part leg 20 32
+part leg 14 32
+part body 12 23
+part head 10 7
+part braid 20 20
+part pretzel 1 24
+part arm_hold 7 27
