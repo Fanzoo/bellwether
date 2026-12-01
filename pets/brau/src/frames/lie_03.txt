@@ -1,0 +1,5 @@
+# lie 3 of 3: turning to look at you.
+part barrel 28 29
+part body_lie 9 32
+part head_front 5 18
+part moustache_front 9 31

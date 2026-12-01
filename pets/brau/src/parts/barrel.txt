@@ -1,0 +1,11 @@
+# A small wooden barrel to doze against.
+..oooooooo..
+.oBBBBBBBbo.
+.ozzzzzzzzo.
+oBBbbBbbBbbo
+oBBbbBbbBbbo
+oBBbbBbbBbbo
+oBBbbBbbBbbo
+.ozzzzzzzzo.
+.oBbbbbbbbo.
+..oooooooo..

@@ -1,0 +1,4 @@
+# trip 4 of 5: pushing up.
+part body_lie 9 32
+part head_blink 6 16
+part moustache 3 28

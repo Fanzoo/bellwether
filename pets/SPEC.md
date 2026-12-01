@@ -422,13 +422,17 @@ As drawn (53 frames):
 - **trip** (5): the tail snags, a tumble, stars, puffing back up.
 - **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of its own).
 
-## The Oktoberfest pets (`bavaria`)
+## The Oktoberfest couple (`bavaria`, `brau`)
 
 Cheerful cartoon people. Bavaria wears the same flight helmet with goggles as the others,
-drawn as on the sheep.
+drawn as on the sheep; Brau wears an alpine hat instead.
 
 - **`bavaria`:** a woman in a dirndl: a dark blue bodice, a red skirt, a white blouse and
   apron, boots, and two blonde braids with ribbons below the helmet.
+- **`brau`:** a man in brown leather lederhosen with a white shirt, knee socks, boots, brown
+  hair and a big brown moustache. Instead of the flight helmet and goggles he wears an
+  alpine hat with a brim and a brown-and-white cord. The crown and brim are drawn only in
+  the three mask tones, so the hat carries the session colour.
 
 `bavaria` as drawn (53 frames):
 
@@ -438,6 +442,17 @@ drawn as on the sheep.
 - **sleep** (4) and **sleep loop** (3): lying down, the head sinking; a "z" overlay.
   **lie** (3): lying awake, turning to look at you.
 - **turn** (3) and **alert** (8; 5 of its own): a leaping twirl, the skirt flared, and a "!".
+- **trip** (5): a boot catches, a pitch forward, stars, pushing up, a happy blink.
+- **arrive** plays the walk frames and **leave** the run frames.
+- **sit** (3), **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of its own).
+
+`brau` as drawn (53 frames):
+
+- **walk** (4): a short stride. **run** (4): a longer, leaning stride.
+- **graze** (4): drinking from a stein. **chew** (3): eyes shut, chomping.
+- **sleep** (4) and **sleep loop** (3): dozing beside a small barrel; a "z" overlay.
+  **lie** (3): lying awake, turning to look at you.
+- **turn** (3) and **alert** (8; 5 of its own): a stomping slap-dance and a "!".
 - **trip** (5): a boot catches, a pitch forward, stars, pushing up, a happy blink.
 - **arrive** plays the walk frames and **leave** the run frames.
 - **sit** (3), **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of its own).

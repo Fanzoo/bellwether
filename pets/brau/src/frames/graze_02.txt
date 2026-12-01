@@ -1,0 +1,8 @@
+# graze 2 of 4: a swig.
+part leg 20 32
+part leg 14 32
+part body 13 23
+part head_munch 9 8
+part moustache 6 20
+part stein 1 20
+part arm_hold 7 23

@@ -1,0 +1,9 @@
+# run 2 of 4: passing, up a pixel.
+part leg 17 27
+part leg 17 30
+part leg 14 29
+part leg 14 32
+part body 12 22
+part head 8 6
+part moustache 5 18
+part arm_hang 15 21

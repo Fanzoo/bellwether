@@ -1,0 +1,5 @@
+# sleep 3 of 4: the head sinking.
+part barrel 28 29
+part body_lie 9 32
+part head_blink 4 21
+part moustache 1 33

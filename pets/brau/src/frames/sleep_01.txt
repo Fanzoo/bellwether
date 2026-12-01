@@ -1,0 +1,5 @@
+# sleep 1 of 4: lying down, still awake.
+part barrel 28 29
+part body_lie 9 32
+part head 4 17
+part moustache 1 29
