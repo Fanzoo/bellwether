@@ -8,7 +8,7 @@ import { BUBBLE, layoutBubbles } from './player/bubbles.mjs';
 import { familyExtent, freePlace, lambX } from './player/lambs.mjs';
 import { displayLabels } from './player/labels.mjs';
 import { tintHorns, tintWhole } from './player/horns.mjs';
-import { fadeStep, frontmost, tuftPixels, tuftX } from './player/grass.mjs';
+import { fadeStep, frontmost, groundName, tuftPixels, tuftX } from './player/grass.mjs';
 import { homeX, homesWithDrops } from './player/layout.mjs';
 import { dragEvent, idleDrag } from './player/drag.mjs';
 import { hoverTarget } from './player/hover.mjs';
@@ -106,11 +106,14 @@ async function loadPet(onMissing = warn) {
 }
 
 /**
- * Grass, made once at load: the tuft at one pixel per art pixel (drawn scaled like the
- * sprite, so it shares its pixel grid), facing both ways, and how far forward a grazing
- * head reaches (the frontmost column over the graze and chew frames).
+ * The ground under a grazing pet, made once at load: the tuft (grass or snow, as the pet's
+ * `ground` says) at one pixel per art pixel (drawn scaled like the sprite, so it shares its
+ * pixel grid), facing both ways, and how far forward a grazing head reaches (the frontmost
+ * column over the graze and chew frames). A pet whose ground is "none" gets no tuft.
  */
 function grassFor(model, map, base, tileW, tileH) {
+  const ground = groundName(display.ground);
+  if (ground === 'none') return { grazeFront: 0, tuft: null };
   const g = base.getContext('2d');
   const sheet = g.getImageData(0, 0, base.width, base.height).data;
   const frames = [...new Set([...(map.graze ?? []), ...(map.chew ?? [])].flatMap((id) => model.animations[id]?.frames ?? []))];
@@ -119,7 +122,7 @@ function grassFor(model, map, base, tileW, tileH) {
     return sheet[((row * tileH + y) * base.width + col * tileW + x) * 4 + 3];
   };
   const canvasOf = (flip) => {
-    const t = tuftPixels(1, flip);
+    const t = tuftPixels(1, flip, ground);
     const c = document.createElement('canvas');
     c.width = t.w;
     c.height = t.h;
@@ -131,6 +134,7 @@ function grassFor(model, map, base, tileW, tileH) {
 
 /** Each sprite's tuft: fade it in while grazing or chewing, out a moment after. */
 function stepGrass(entry, now) {
+  if (!pet.tuft) return false;
   const { sprite } = entry;
   const eating = !sprite.gone && !sprite.held && !sprite.fall && entry.removedAt === undefined && !sprite.oneShot && (sprite.behaviour === 'graze' || sprite.behaviour === 'chew');
   const before = entry.grass?.alpha ?? 0;
@@ -146,7 +150,7 @@ function stepGrass(entry, now) {
 
 function drawGrass(entry) {
   const g = entry.grass;
-  if (!g || g.alpha <= 0 || !entry.grassAt) return;
+  if (!pet.tuft || !g || g.alpha <= 0 || !entry.grassAt) return;
   const { x, flip, s } = entry.grassAt;
   const t = pet.tuft[flip ? 1 : 0];
   ctx.save();

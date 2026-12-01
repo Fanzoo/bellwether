@@ -96,6 +96,18 @@ fn bundled_overlays(folder: &str) -> Value {
     pin(folder).ok().filter(|(_, bundled)| *bundled).and_then(|(p, _)| p.get("overlays").cloned()).unwrap_or(Value::Null)
 }
 
+/// What the strip draws under a grazing pet: config.json's `pets.ground.<name>`, else a
+/// bundled pet's own (from its pin), else grass.
+fn pet_ground(config: &Value, folder: &str) -> &'static str {
+    let own = || pin(folder).ok().filter(|(_, bundled)| *bundled).and_then(|(p, _)| p.get("ground").cloned());
+    let chosen = config.pointer(&format!("/pets/ground/{folder}")).cloned().or_else(own);
+    match chosen.as_ref().and_then(Value::as_str) {
+        Some("snow") => "snow",
+        Some("none") => "none",
+        _ => "grass",
+    }
+}
+
 /// Pet files never need a DTD; refusing DOCTYPE and ENTITY outright rules out entity
 /// expansion ("billion laughs") and external entities before any parser sees the file.
 fn reject_doctype(xml: &str) -> Result<(), String> {
@@ -241,6 +253,7 @@ fn get_pet(shared: tauri::State<'_, Shared>) -> Result<PetPayload, String> {
         "snapshotEveryMs": shared.snapshot.as_ref().and(shared.snapshot_every).map(|secs| secs * 1000.0),
         "demoDrag": shared.demo_drag,
         "heartbeat": shared.heartbeat.is_some(),
+        "ground": pet_ground(&config, &folder),
     });
     let overlays = bundled_overlays(&folder);
     Ok(PetPayload { folder, xml, animation_map, overlays, display })
@@ -1687,6 +1700,16 @@ mod tests {
     /// Plan D8, milestone M10a: a bundled pet loads from the checkout (a repository build)
     /// or the app's Resources only while it matches the "bundled" pin compiled in, and
     /// brings its own map of all 14 behaviours; a fetched pet has no such map.
+    #[test]
+    fn a_pets_ground_is_the_configs_choice_else_grass() {
+        let config = serde_json::json!({ "pets": { "ground": { "brah": "snow", "bryan": "none", "tiny": "lava" } } });
+        assert_eq!(pet_ground(&config, "brah"), "snow");
+        assert_eq!(pet_ground(&config, "bryan"), "none");
+        assert_eq!(pet_ground(&config, "tiny"), "grass", "an unknown value");
+        assert_eq!(pet_ground(&config, "bellwether"), "grass", "not set");
+        assert_eq!(pet_ground(&serde_json::json!({}), "brah"), "grass");
+    }
+
     #[test]
     fn bundled_pets_load_by_their_pin_and_bring_their_own_map() {
         let checkout = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap();

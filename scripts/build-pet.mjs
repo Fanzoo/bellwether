@@ -221,6 +221,7 @@ export function readPetJson(file) {
     if (!Array.isArray(list) || !list.length) fail(`${file}: overlays.${stem} must be a non-empty list`);
     for (const o of list) if (typeof o?.part !== 'string' || !Number.isInteger(o.x) || !Number.isInteger(o.y)) fail(`${file}: overlays.${stem}: each entry is { "part": <name>, "x": <int>, "y": <int> }`);
   }
+  if (pet.ground !== undefined && !['grass', 'snow', 'none'].includes(pet.ground)) fail(`${file}: "ground" must be "grass", "snow" or "none"`);
   const map = pet.behaviours ?? fail(`${file}: "behaviours" is required`);
   for (const b of BEHAVIOURS) if (!(b in map)) fail(`${file}: behaviours has no ${b} (all ${BEHAVIOURS.length} are required)`);
   for (const [b, names] of Object.entries(map)) {
@@ -462,6 +463,7 @@ export function buildPet(name, dir = PETS_DIR) {
   const bytes = Buffer.byteLength(xml);
   const sha256 = sha256Hex(xml);
   const pin = { sha256, bytes, animationMap: src.pet.behaviours };
+  if (src.pet.ground !== undefined) pin.ground = src.pet.ground;
   const overlays = pinOverlays(src);
   if (Object.keys(overlays).length) pin.overlays = overlays;
   return { src, sheet, png, xml, pin };

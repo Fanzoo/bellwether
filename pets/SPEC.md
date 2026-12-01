@@ -113,6 +113,9 @@ source of truth.
   in `pets.lock.json`. The strip reads them from the pin (`shell/src/player/overlay.mjs`),
   so an imported pet has none. The acceptance checks measure frames as shown, overlays
   included.
+- `ground` (optional): what the strip draws under the pet while it grazes or chews:
+  `"grass"` (the default), `"snow"` or `"none"`. The build copies it into the pin, and
+  config.json's `pets.ground.<name>` overrides it. An imported pet sets it only there.
 - `title`: the header title.
 
 ### Building

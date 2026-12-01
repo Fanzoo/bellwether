@@ -156,6 +156,10 @@ fn validate_brain_config(c: &Js) -> Result<(), ConfigError> {
     if !tint.is_undefined() && !matches!(tint.as_str(), Some("horns" | "whole")) {
         return Err(ConfigError::new("config: pets.tint must be \"horns\" (colour only the horns) or \"whole\" (tint the whole sheep)"));
     }
+    let ground = c.get("pets").get("ground");
+    if !ground.is_undefined() && !ground.as_obj().is_some_and(|o| o.iter().all(|(_, v)| matches!(v.as_str(), Some("grass" | "snow" | "none")))) {
+        return Err(ConfigError::new("config: pets.ground must map a pet's name to \"grass\", \"snow\" or \"none\""));
+    }
     Ok(())
 }
 
