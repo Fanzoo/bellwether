@@ -1,0 +1,4 @@
+# sit 1 of 3: settling.
+part body_squash 11 31
+part head 10 15
+part arm 8 31

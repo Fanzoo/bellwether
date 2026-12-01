@@ -1,0 +1,4 @@
+# sleep loop 3 of 3: a wisp drifting off.
+part puff 7 33
+part head_blink 10 21
+part wisp 33 28

@@ -1,0 +1,3 @@
+# sleep 3 of 4: settling into a puff.
+part puff 7 33
+part head_blink 10 19

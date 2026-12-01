@@ -1,0 +1,4 @@
+# walk 4 of 4: drifting down.
+part body_wave 11 23
+part head 10 9
+part arm 8 27

@@ -1,0 +1,5 @@
+# carried 2 of 3: swinging left, the tail rippling.
+part arm_left 5 20
+part arm_right 28 20
+part body_front_wave 10 17
+part head_front 9 3

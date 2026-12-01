@@ -1,0 +1,3 @@
+# lie 3 of 3: turning to look at you.
+part puff 7 33
+part head_front 10 18

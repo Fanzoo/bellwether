@@ -1,0 +1,5 @@
+# walk 3 of 4: the top of the bob.
+part body 11 22
+part head 9 8
+part arm 8 26
+part wisp 31 36

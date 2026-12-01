@@ -1,0 +1,4 @@
+# turn 2 of 3: side on, the head turned to you.
+part body 11 24
+part head_front 10 10
+part arm 8 28

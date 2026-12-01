@@ -1,0 +1,7 @@
+# dizzy 3 of 4: swirling, stars round the helmet.
+part arm_left 8 26
+part arm_right 31 26
+part body_front 13 23
+part head_front_x 12 9
+part star 32 7
+part star 3 11

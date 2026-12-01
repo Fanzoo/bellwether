@@ -1,0 +1,3 @@
+# sleep 4 of 4: asleep.
+part puff 7 33
+part head_blink 10 21

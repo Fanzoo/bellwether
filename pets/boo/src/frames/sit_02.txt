@@ -1,0 +1,4 @@
+# sit 2 of 3: resting on the ground, puffed out.
+part body_squash 11 31
+part head 10 17
+part arm 7 33

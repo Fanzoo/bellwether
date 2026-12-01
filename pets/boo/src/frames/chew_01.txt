@@ -1,0 +1,4 @@
+# chew 1 of 3: eyes shut.
+part body 11 24
+part head_blink 10 10
+part arm 8 28

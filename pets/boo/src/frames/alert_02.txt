@@ -1,0 +1,5 @@
+# alert 2 of 5: ducking down.
+part arm_left 6 32
+part arm_right 29 32
+part body_squash 11 31
+part head_front_wide 10 16

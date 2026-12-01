@@ -1,0 +1,5 @@
+# hop 2 of 4: shooting up.
+part body_wave 11 19
+part head 10 5
+part arm 8 23
+part wisp 18 35

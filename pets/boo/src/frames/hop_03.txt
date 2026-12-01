@@ -1,0 +1,5 @@
+# hop 3 of 4: floating at the top, eyes shut in glee.
+part body 11 16
+part head_blink 10 2
+part arm 8 20
+part wisp 17 33

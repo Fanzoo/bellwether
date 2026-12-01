@@ -1,0 +1,5 @@
+# run 1 of 4: diving into a swoop.
+part body_swoop 13 28
+part head 4 18
+part arm 14 33
+part wisp 33 36

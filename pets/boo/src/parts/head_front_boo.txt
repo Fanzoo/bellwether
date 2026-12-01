@@ -1,0 +1,19 @@
+# The head from the front, shouting boo.
+......oooooooo......
+....oo33333333oo....
+...o332222222233o...
+..o32222222222223o..
+.o3ogggggoogggggo3o.
+.o3ogelllooelllgo3o.
+.o3ogllllttllllgo3o.
+.o2oogggoooogggoo2o.
+o32oWWWWWWWWWWWWo23o
+o32oqqqWWWWWWqqqo23o
+o32oqeqWWWWWWqeqo23o
+o21oqqqWWWWWWqqqo21o
+o21oWppWqqqqWppWo21o
+o21oWWWqqqqqqWWWo21o
+.o1oWWWqqqqqqWWWo1o.
+..o1WWWqqRRqqWWW1o..
+...o11oWqqqqoo11o...
+....oo1111111111o...

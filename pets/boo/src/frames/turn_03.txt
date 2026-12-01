@@ -1,0 +1,5 @@
+# turn 3 of 3: facing you (the pose the alert holds).
+part arm_left 6 27
+part arm_right 29 27
+part body_front 11 24
+part head_front 10 10

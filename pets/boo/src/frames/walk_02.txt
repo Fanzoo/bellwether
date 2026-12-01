@@ -1,0 +1,4 @@
+# walk 2 of 4: bobbing up.
+part body_wave 11 23
+part head 9 9
+part arm 8 27

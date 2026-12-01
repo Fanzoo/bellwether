@@ -1,0 +1,3 @@
+# sleep loop 1 of 3: breathing out.
+part puff 7 33
+part head_blink 10 21
