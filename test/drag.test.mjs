@@ -649,12 +649,15 @@ describe('the strip: click on release, drag, drop (main.js)', () => {
     strip.S.draw(99_999);
     const ops = strip.screen;
     const images = ops.filter((o) => o.op === 'drawImage');
+    const s1 = strip.entry('s1').sprite;
     assert.ok(images.length >= 1, 'the waiting sheep is drawn');
-    assert.ok(images.every((o) => Math.abs(o.alpha - 0.4) < 1e-9), 'faded, and nothing else drawn at full');
+    assert.deepEqual([...new Set(images.map((o) => o.args[5]))], [s1.stillPose().x], 'only s1: s2 and s3 stay hidden');
+    assert.ok(images.every((o) => Math.abs(o.alpha - 0.4) < 1e-9), 'faded');
     assert.ok(!ops.some((o) => o.op === 'fillText' && o.text === 'Bash: ls?'), 'no bubble');
     const bang = ops.findIndex((o) => o.op === 'fillText' && o.text === '!');
     assert.ok(bang > ops.indexOf(images.at(-1)), 'the "!" on top of it');
-    const d = strip.entry('s1').sprite.drawInfo();
+    const d = s1.stillPose();
+    assert.equal(images[0].args[6], d.y, 'standing on the ground');
     const arc = ops.filter((o) => o.op === 'arc').at(-1);
     assert.equal(arc.x, d.x + strip.entry('s1').sprite.width / 2, 'centred over it');
     assert.ok(arc.y < d.y + strip.entry('s1').sprite.height / 2, 'above its middle');
@@ -662,6 +665,22 @@ describe('the strip: click on release, drag, drop (main.js)', () => {
     strip.snapshot([sheep('s1', 0), sheep('s2', 1), sheep('s3', 2)], { muted: true });
     strip.S.draw(99_999);
     assert.deepEqual(strip.screen.filter((o) => o.op === 'drawImage' || o.op === 'arc'), []);
+  });
+
+  test('Quiet: a waiting sheep caught mid-fall or mid-hop is drawn on the ground, facing you, not frozen in the air', async () => {
+    const strip = await bootStrip([sheep('s1', 0, { state: 'busy', alert: { kind: 'permission', text: 'Bash: ls?', since: 0, confirmed: false } }), sheep('s2', 1)]);
+    strip.step(5);
+    const s1 = strip.entry('s1').sprite;
+    strip.snapshot(strip.flock, { muted: true });
+    // Nothing ticks while Quiet is on, so whatever it was doing when Quiet came stays put.
+    for (const caught of [{ fall: { from: 50, start: 1e9, ms: 300 } }, { held: true, heldY: 5 }, { offsety: 7 }]) {
+      Object.assign(s1, { held: false, fall: null, offsety: 0 }, caught);
+      strip.S.draw(99_999);
+      const [image, ...rest] = strip.screen.filter((o) => o.op === 'drawImage');
+      assert.equal(rest.length, 0, 'only s1');
+      assert.equal(image.args[6], s1.stripHeight - s1.height, `on the ground (${Object.keys(caught)})`);
+      assert.equal(image.args.length, 9, 'not mirrored: facing you');
+    }
   });
 
   test('the shell\'s own cancel (its fail-safe, a display change): set back down, no second word to the shell', async () => {

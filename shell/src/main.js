@@ -255,7 +255,7 @@ function apply(snapshot) {
   if (!!snapshot.muted !== muted) {
     muted = !!snapshot.muted;
     pointer = null;
-    log(muted ? 'muted: animation stops; only a sheep that needs you shows a badge' : 'unmuted');
+    log(muted ? 'muted: animation stops; only a sheep that needs you shows, faded, with a badge' : 'unmuted');
     if (muted) cancelGesture('Quiet is on');
   }
   const seen = new Set();
@@ -563,7 +563,7 @@ const MUTED_SHEEP_OPACITY = 0.4;
 function drawMuted() {
   const waiting = [];
   for (const [, e] of sprites) {
-    if (e.removedAt !== undefined || e.sprite.gone) continue;
+    if (e.removedAt !== undefined || e.sprite.gone || e.carriedAway) continue;
     // On whoever is waiting: a lamb's prompt badges the lamb, not its parent too,
     // unless that lamb isn't on the strip.
     const a = e.actor;
@@ -571,17 +571,17 @@ function drawMuted() {
     const kind = a.alert?.kind ?? (!e.parentId && a.lambAlert && !lambOnStrip ? 'lamb' : null);
     if (kind) waiting.push([e, kind]);
   }
-  // Every faded sheep first, then the badges, so a neighbour never covers a "!".
-  for (const [e] of waiting) drawSprite(e, undefined, { full: true, alpha: MUTED_SHEEP_OPACITY });
-  for (const [e, kind] of waiting) {
-    const d = e.sprite.drawInfo();
-    badge(d.x + e.sprite.width / 2, Math.max(9, d.y + 6), kind);
-  }
+  // Sheep before lambs, as always, so a parent never covers its lamb; then every badge, so
+  // a neighbour never covers a "!". Still, facing you, on the ground: nothing ticks in Quiet.
+  waiting.sort(([a], [b]) => !!a.parentId - !!b.parentId);
+  const drawn = waiting.map(([e, kind]) => [e, kind, drawSprite(e, undefined, { full: true, alpha: MUTED_SHEEP_OPACITY, pose: e.sprite.stillPose() })]);
+  for (const [e, kind, d] of drawn) if (d) badge(d.x + e.sprite.width / 2, Math.max(9, d.y + 6), kind);
 }
 
-function drawSprite({ key, sprite, actor, colourIndex }, now, { full = false, alpha = 1 } = {}) {
-  if (sprite.gone) return; // a lamb back inside its parent, or a sheep off the strip
-  const d = sprite.drawInfo(now);
+/** Draws one sprite, as it is at `now` or in a given `pose`; returns where it drew it. */
+function drawSprite({ key, sprite, actor, colourIndex }, now, { full = false, alpha = 1, pose = null } = {}) {
+  if (sprite.gone) return null; // a lamb back inside its parent, or a sheep off the strip
+  const d = pose ?? sprite.drawInfo(now);
   // The carried sheep is exempt from the cursor-near fade (full); Quiet fades its own (alpha).
   if (!full) d.opacity *= fadeOf(key);
   d.opacity *= alpha;
@@ -606,6 +606,7 @@ function drawSprite({ key, sprite, actor, colourIndex }, now, { full = false, al
     ctx.drawImage(sheet, t.col * pet.tileW, t.row * pet.tileH, o.sw, o.sh, o.dx, o.dy, o.dw, o.dh);
     ctx.restore();
   }
+  return d;
 }
 
 /** "+N": lambs beyond behaviour.maxLambsShown, in the next free place beside the parent. */

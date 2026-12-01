@@ -420,6 +420,17 @@ export class Sprite {
     return Math.round(amplitude * Math.abs(Math.sin(((now - this.alertSince) / period) * Math.PI)));
   }
 
+  /**
+   * Quiet's still picture of a sprite that needs you: facing you, as an alert holds after
+   * its turn, and standing on the ground. Never held, falling, hopping or bounced, because
+   * nothing ticks while Quiet is on.
+   */
+  stillPose() {
+    const anim = this.model.animations[this.idsFor('turn')[0]];
+    const frame = anim ? frameAt(anim, Math.max(0, totalSteps(anim, this.env(), this.warn) - 1)) : this.frame;
+    return { frame, x: Math.round(this.x), y: this.stripHeight - this.height, flip: false, opacity: 1 };
+  }
+
   /** What to draw: the frame, where, and whether to mirror it (the art faces left). */
   drawInfo(now) {
     const lift = now === undefined ? 0 : this.bounce(now);
