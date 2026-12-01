@@ -1,0 +1,8 @@
+# graze 1 of 4: raising a stein.
+part leg 20 32
+part leg 14 32
+part body 13 23
+part head 10 7
+part moustache 7 19
+part stein 1 24
+part arm_hold 7 27

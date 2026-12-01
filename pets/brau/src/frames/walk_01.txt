@@ -1,0 +1,7 @@
+# walk 1 of 4: a step, the near foot forward.
+part leg_stride 16 29 flip
+part leg_stride 12 29
+part body 13 23
+part head 10 7
+part moustache 7 19
+part arm_back 16 23

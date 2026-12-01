@@ -1,0 +1,11 @@
+# alert 4 of 5: a stomp and a slap.
+part leg_front 14 34
+part leg_front 22 27
+part leg_front 22 30
+part arm_up_left 6 20
+part arm_up_right 27 20
+part body_front 11 23
+part head_front_blink 10 8
+part moustache_front 14 21
+part bang 36 15
+part spray 2 35

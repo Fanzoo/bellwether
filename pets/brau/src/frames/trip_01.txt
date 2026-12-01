@@ -1,0 +1,7 @@
+# trip 1 of 5: a boot catches.
+part leg_kick 19 29
+part leg_stride 12 29
+part body 11 24
+part head 6 10
+part moustache 3 22
+part arm_fwd 4 25

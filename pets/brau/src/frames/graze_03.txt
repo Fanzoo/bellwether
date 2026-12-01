@@ -1,0 +1,8 @@
+# graze 3 of 4: savouring it.
+part leg 20 32
+part leg 14 32
+part body 13 23
+part head_blink 10 7
+part moustache 7 19
+part stein 1 23
+part arm_hold 7 26

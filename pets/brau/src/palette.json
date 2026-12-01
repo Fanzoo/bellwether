@@ -1,0 +1,110 @@
+{
+  "comment": "Every colour brau uses (pets/SPEC.md). '.' is transparent. The alpine hat is drawn only in the three mask tones, which the strip recolours to the session colour.",
+  "colours": [
+    {
+      "char": "1",
+      "hex": "#730073",
+      "role": "mask-dark"
+    },
+    {
+      "char": "2",
+      "hex": "#b300b3",
+      "role": "mask-mid"
+    },
+    {
+      "char": "3",
+      "hex": "#ff7aff",
+      "role": "mask-light"
+    },
+    {
+      "char": "o",
+      "hex": "#1e2620",
+      "role": "outline"
+    },
+    {
+      "char": "e",
+      "hex": "#ffffff",
+      "role": "eye"
+    },
+    {
+      "char": "W",
+      "hex": "#f7fbff",
+      "role": "linen"
+    },
+    {
+      "char": "a",
+      "hex": "#d5e6f2",
+      "role": "linen-shade"
+    },
+    {
+      "char": "q",
+      "hex": "#273342",
+      "role": "eye-dark"
+    },
+    {
+      "char": "p",
+      "hex": "#e8837e",
+      "role": "cheek"
+    },
+    {
+      "char": "R",
+      "hex": "#b74b4b",
+      "role": "ribbon"
+    },
+    {
+      "char": "k",
+      "hex": "#f6ccab",
+      "role": "skin"
+    },
+    {
+      "char": "K",
+      "hex": "#ffdcbc",
+      "role": "skin-light"
+    },
+    {
+      "char": "j",
+      "hex": "#d8ab99",
+      "role": "skin-shade"
+    },
+    {
+      "char": "Y",
+      "hex": "#ffd24a",
+      "role": "brass"
+    },
+    {
+      "char": "8",
+      "hex": "#9f7e54",
+      "role": "leather"
+    },
+    {
+      "char": "9",
+      "hex": "#66452a",
+      "role": "leather-dark"
+    },
+    {
+      "char": "x",
+      "hex": "#694830",
+      "role": "brown"
+    },
+    {
+      "char": "z",
+      "hex": "#b9bec6",
+      "role": "steel"
+    },
+    {
+      "char": "y",
+      "hex": "#ffe27a",
+      "role": "star"
+    },
+    {
+      "char": "b",
+      "hex": "#a8744a",
+      "role": "wood"
+    },
+    {
+      "char": "B",
+      "hex": "#cf9c68",
+      "role": "wood-light"
+    }
+  ]
+}

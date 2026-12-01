@@ -1,0 +1,5 @@
+# sleep 2 of 4: eyes closing.
+part barrel 28 29
+part body_lie 9 32
+part head_blink 4 19
+part moustache 1 31

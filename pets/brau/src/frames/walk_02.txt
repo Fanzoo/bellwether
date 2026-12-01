@@ -1,0 +1,9 @@
+# walk 2 of 4: tall on the near foot, the far one passing.
+part leg 18 28
+part leg 18 31
+part leg 15 29
+part leg 15 32
+part body 13 22
+part head 10 6
+part moustache 7 18
+part arm_hang 17 22

@@ -1,0 +1,8 @@
+# dizzy 3 of 4: swaying, stars round the hat.
+part leg_front 14 34
+part leg_front 22 34
+part body_front 13 23
+part head_front_x 12 8
+part moustache_front 16 21
+part star 34 7
+part star 1 14

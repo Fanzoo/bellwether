@@ -1,0 +1,5 @@
+# sleep 4 of 4: asleep.
+part barrel 28 29
+part body_lie 9 32
+part head_blink 4 22
+part moustache 1 34
