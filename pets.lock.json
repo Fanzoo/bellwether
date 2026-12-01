@@ -449,6 +449,69 @@
           }
         ]
       }
+    },
+    "boo": {
+      "sha256": "ddfb0a6f66f4cec85292c238815d342be69ffe96e76163ef44363b350ae05d3d",
+      "bytes": 65190,
+      "animationMap": {
+        "walk": "walk",
+        "run": "run",
+        "graze": "graze",
+        "sleep": [
+          "sleep",
+          "sleep loop"
+        ],
+        "alert": "alert",
+        "turn": "turn",
+        "trip": "trip",
+        "sit": "sit",
+        "dizzy": "dizzy",
+        "chew": "chew",
+        "arrive": "arrive",
+        "leave": "leave",
+        "hop": "hop",
+        "lie": "lie",
+        "carried": "carried",
+        "land": "land"
+      },
+      "overlays": {
+        "18": [
+          {
+            "tile": 53,
+            "x": 2,
+            "y": 14,
+            "w": 7,
+            "h": 7
+          }
+        ],
+        "19": [
+          {
+            "tile": 53,
+            "x": 3,
+            "y": 13,
+            "w": 7,
+            "h": 7
+          }
+        ],
+        "20": [
+          {
+            "tile": 53,
+            "x": 4,
+            "y": 8,
+            "w": 7,
+            "h": 7
+          }
+        ],
+        "21": [
+          {
+            "tile": 54,
+            "x": 6,
+            "y": 3,
+            "w": 9,
+            "h": 8
+          }
+        ]
+      }
     }
   }
 }

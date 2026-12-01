@@ -1,0 +1,4 @@
+# chew 2 of 3: chomping.
+part body 11 23
+part head_munch 10 9
+part arm 8 27

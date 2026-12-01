@@ -1,0 +1,5 @@
+# run 2 of 4: swooping up, the tail flicked.
+part body_swoop_wave 13 25
+part head 4 15
+part arm 14 30
+part wisp 34 34

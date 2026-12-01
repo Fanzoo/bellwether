@@ -1,0 +1,5 @@
+# run 4 of 4: gliding down.
+part body_swoop_wave 13 26
+part head 4 16
+part arm 14 31
+part wisp 34 35

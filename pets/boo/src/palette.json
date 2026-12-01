@@ -1,0 +1,90 @@
+{
+  "comment": "Every colour Boo uses (pets/SPEC.md). '.' is transparent. The helmet is drawn only in the three mask tones, which the strip recolours to the session colour.",
+  "colours": [
+    {
+      "char": "1",
+      "hex": "#730073",
+      "role": "mask-dark"
+    },
+    {
+      "char": "2",
+      "hex": "#b300b3",
+      "role": "mask-mid"
+    },
+    {
+      "char": "3",
+      "hex": "#ff7aff",
+      "role": "mask-light"
+    },
+    {
+      "char": "o",
+      "hex": "#1e2620",
+      "role": "outline"
+    },
+    {
+      "char": "g",
+      "hex": "#8e9096",
+      "role": "goggle-frame"
+    },
+    {
+      "char": "l",
+      "hex": "#cfe3ee",
+      "role": "goggle-lens"
+    },
+    {
+      "char": "t",
+      "hex": "#4a3b33",
+      "role": "strap"
+    },
+    {
+      "char": "e",
+      "hex": "#ffffff",
+      "role": "eye"
+    },
+    {
+      "char": "W",
+      "hex": "#f7fbff",
+      "role": "sheet"
+    },
+    {
+      "char": "a",
+      "hex": "#d5e6f2",
+      "role": "sheet-shade"
+    },
+    {
+      "char": "b",
+      "hex": "#a8b7cf",
+      "role": "sheet-deep"
+    },
+    {
+      "char": "q",
+      "hex": "#273342",
+      "role": "eye-dark"
+    },
+    {
+      "char": "p",
+      "hex": "#e8837e",
+      "role": "cheek"
+    },
+    {
+      "char": "R",
+      "hex": "#b74b4b",
+      "role": "tongue"
+    },
+    {
+      "char": "y",
+      "hex": "#ffe27a",
+      "role": "star"
+    },
+    {
+      "char": "Y",
+      "hex": "#ffd24a",
+      "role": "candy-yellow"
+    },
+    {
+      "char": "r",
+      "hex": "#fc8a51",
+      "role": "candy-orange"
+    }
+  ]
+}

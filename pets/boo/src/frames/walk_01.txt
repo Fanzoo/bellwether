@@ -1,0 +1,4 @@
+# walk 1 of 4: floating low, the tail brushing the ground.
+part body 11 24
+part head 10 10
+part arm 8 28

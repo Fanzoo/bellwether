@@ -1,0 +1,5 @@
+# graze 2 of 4: a big bite.
+part body 11 24
+part head_munch 9 11
+part candy 4 21
+part arm 8 25

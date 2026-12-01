@@ -1,0 +1,10 @@
+# The body squashed short and wide.
+..oooooooooooooo..
+.oWWWWWWWWWWWWaao.
+oWWWWWWWWWWWWWWaao
+oWWWWWWWWWWWWWaaao
+oWWWWWWWWWWWWaaabo
+oaWWWWWWWWWaaaabbo
+.oWWaWWWaaabbbaao.
+..oo.oWo.obo.obo..
+......o...o...o...

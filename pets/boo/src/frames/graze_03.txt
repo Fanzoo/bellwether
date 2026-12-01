@@ -1,0 +1,5 @@
+# graze 3 of 4: savouring it.
+part body 11 23
+part head_blink 10 9
+part candy 2 23
+part arm 6 27

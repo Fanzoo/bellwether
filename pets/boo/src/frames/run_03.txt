@@ -1,0 +1,5 @@
+# run 3 of 4: the top of the swoop.
+part body_swoop 13 23
+part head 4 13
+part arm 14 28
+part wisp 32 31

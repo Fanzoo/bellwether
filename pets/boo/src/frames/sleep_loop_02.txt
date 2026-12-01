@@ -1,0 +1,3 @@
+# sleep loop 2 of 3: floating up a little as it breathes in.
+part puff 7 33
+part head_blink 10 20

@@ -1,0 +1,5 @@
+# trip 2 of 5: tumbling forward.
+part body_swoop_wave 12 22
+part head 3 18
+part arm 1 31
+part wisp 2 36

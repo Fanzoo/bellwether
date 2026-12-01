@@ -396,3 +396,25 @@ hat instead. None carries a religious symbol. All four have every animation.
   and a "!".
 - **trip** (5): pitching onto its nose, stars, pushing up, a cheeky blink.
 - **sit** (3), **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of its own).
+
+## The ghost (`boo`)
+
+A friendly cartoon ghost wearing the same flight helmet with goggles as the others, drawn
+as on the sheep. A round white face with big dark eyes, pink cheeks and an open smile,
+little arms, and a sheet-like body ending in a wavy tail. Never frightening. It floats: in
+its standing poses the tail brushes row 39, and it leaves the ground only to hop, pop up,
+swoop or be carried.
+
+As drawn (53 frames):
+
+- **walk** (4): floating forward with a gentle bob and a rippling tail.
+- **run** (4) and **leave**: a low swoop, the tail streaming out behind.
+- **graze** (4): nibbling a piece of candy corn. **chew** (3): eyes shut, chomping.
+- **sleep** (4) and **sleep loop** (3): deflating into a low wispy puff, the head resting
+  on it; a "z" overlay. **arrive** plays it backwards, rising from the puff.
+- **lie** (3): resting on the puff, blinking, turning to look at you. **sit** (3): puffed
+  out on the ground.
+- **turn** (3) and **alert** (8; 5 of its own): a duck, then popping up to shout boo with
+  both arms raised and a "!".
+- **trip** (5): the tail snags, a tumble, stars, puffing back up.
+- **dizzy** (4), **hop** (4), **carried** (3) and **land** (3; 1 of its own).

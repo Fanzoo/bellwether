@@ -1,0 +1,5 @@
+# graze 4 of 4: eyeing the rest.
+part body 11 23
+part head 10 9
+part candy 2 24
+part arm 6 28

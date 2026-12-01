@@ -1,0 +1,6 @@
+# alert 5 of 5: arms up, still going boo.
+part arm_up_left 6 18
+part arm_up_right 29 18
+part body_front 11 22
+part head_front_boo 10 8
+part bang 35 5

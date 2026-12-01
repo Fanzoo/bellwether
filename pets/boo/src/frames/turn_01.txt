@@ -1,0 +1,4 @@
+# turn 1 of 3: floating side on.
+part body 11 24
+part head 10 10
+part arm 8 28

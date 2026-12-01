@@ -1,0 +1,3 @@
+# lie 2 of 3: a blink.
+part puff 7 33
+part head_blink 10 18

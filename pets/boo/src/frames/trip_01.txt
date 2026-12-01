@@ -1,0 +1,4 @@
+# trip 1 of 5: the tail snags.
+part body 9 23
+part head 6 12
+part arm 4 28

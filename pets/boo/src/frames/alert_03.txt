@@ -1,0 +1,7 @@
+# alert 3 of 5: popping up: boo! A "!".
+part arm_up_left 6 12
+part arm_up_right 29 12
+part body_front 11 16
+part head_front_boo 10 2
+part bang 35 2
+part wisp 17 35

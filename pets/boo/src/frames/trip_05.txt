@@ -1,0 +1,4 @@
+# trip 5 of 5: floating again with a happy blink.
+part body 11 23
+part head_blink 10 9
+part arm 8 27

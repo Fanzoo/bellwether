@@ -1,0 +1,5 @@
+# graze 1 of 4: a piece of candy corn.
+part body 11 24
+part head 10 10
+part candy 2 24
+part arm 6 28
