@@ -14,7 +14,8 @@
     "resources": {
       "../../pets/bellwether/animations.xml": "pets/bellwether/animations.xml",
       "../../pets/brah/animations.xml": "pets/brah/animations.xml",
-      "../../pets/bryan/animations.xml": "pets/bryan/animations.xml"
+      "../../pets/bryan/animations.xml": "pets/bryan/animations.xml",
+      "../../pets/bobbin/animations.xml": "pets/bobbin/animations.xml"
     },
     "macOS": {
       "minimumSystemVersion": "13.0",

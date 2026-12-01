@@ -1,0 +1,8 @@
+# trip 3 of 5: flat out, seeing stars.
+part foot_trail 35 33
+part body_slide 6 28
+part wing_back 22 32
+part head_x 4 21
+part scarf 7 34
+part beak 1 32
+part spray_small 0 36

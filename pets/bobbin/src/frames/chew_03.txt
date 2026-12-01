@@ -1,0 +1,8 @@
+# chew 3 of 3: swallowing, the head a pixel down.
+part foot_far 21 37
+part foot 12 37
+part body 11 22
+part head_blink 10 9
+part beak 5 20
+part scarf 11 23
+part wing 19 28

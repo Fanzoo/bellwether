@@ -1,0 +1,8 @@
+# sit 3 of 3: a happy blink.
+part body 14 25
+part head_blink 13 11
+part beak 8 22
+part scarf 14 26
+part wing 22 30
+part foot_far 17 36
+part foot_sole 12 34

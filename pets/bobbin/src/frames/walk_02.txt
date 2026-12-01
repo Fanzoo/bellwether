@@ -1,0 +1,10 @@
+# walk 2 of 4 (passing): up a pixel on the near foot, the far foot swinging through.
+part leg_far 22 33
+part foot_far 20 35
+part leg 17 35
+part foot 15 37
+part body 11 21
+part head 10 7
+part beak 5 18
+part scarf 11 22
+part wing 19 27

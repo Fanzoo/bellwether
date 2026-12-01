@@ -1,0 +1,8 @@
+# trip 5 of 5: back up with a happy blink.
+part foot_far 21 37
+part foot 12 37
+part body 11 22
+part head_blink 10 8
+part beak 5 19
+part scarf 11 23
+part wing 19 28

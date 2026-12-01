@@ -1,0 +1,11 @@
+# dizzy 2 of 4: upright.
+part foot_front 13 37
+part foot_front 22 37
+part wing_left 8 27
+part wing_right 28 27
+part body_front 11 22
+part head_front_x 10 8
+part scarf_front 12 23
+part beak_front 17 20
+part star 8 1
+part star 31 3

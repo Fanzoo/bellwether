@@ -1,0 +1,8 @@
+# sit 2 of 3: sitting back on the tail, feet out in front.
+part body 14 25
+part head 13 11
+part beak 8 22
+part scarf 14 26
+part wing 22 30
+part foot_far 17 36
+part foot_sole 12 34

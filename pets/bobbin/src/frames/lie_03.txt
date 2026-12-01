@@ -1,0 +1,7 @@
+# lie 3 of 3: turning to look at you.
+part foot_trail 34 30
+part body_slide 6 28
+part wing_back 22 32
+part head_front 5 17
+part scarf 8 32
+part beak_front 12 29

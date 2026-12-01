@@ -1,0 +1,8 @@
+# sleep loop 2 of 3: breathing in, the belly rising.
+part foot_trail 35 26
+part body_back_in 11 24
+part foot_sole 33 29
+part wing_rest 21 31
+part head_back_blink 1 20
+part scarf_back 15 30
+part beak_back 10 17

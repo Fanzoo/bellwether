@@ -1,0 +1,10 @@
+# hop 2 of 4: springing up.
+part leg_far 24 33
+part foot_far 22 36
+part leg 14 33
+part foot 12 36
+part body 11 18
+part head 10 4
+part beak 5 15
+part scarf 11 19
+part wing_flap 20 22

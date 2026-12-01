@@ -1,0 +1,11 @@
+# dizzy 1 of 4: swaying left.
+part foot_front 13 37
+part foot_front 22 37
+part wing_left 6 27
+part wing_right 26 27
+part body_front 9 22
+part head_front_x 8 8
+part scarf_front 10 23
+part beak_front 15 20
+part star 3 5
+part star 32 9

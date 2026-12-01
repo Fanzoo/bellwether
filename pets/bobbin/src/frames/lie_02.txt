@@ -1,0 +1,7 @@
+# lie 2 of 3: a blink.
+part foot_trail 34 30
+part body_slide 6 28
+part wing_back 22 32
+part head_blink 4 17
+part scarf 7 32
+part beak 1 28

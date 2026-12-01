@@ -43,6 +43,13 @@ describe('doctor\'s pets line, by the strip\'s rules', () => {
     assert.equal(c.status, 'PASS', c.detail);
     assert.equal(c.detail, "bryan, Bellwether's own pet, bundled; sha256 matches its pin");
   });
+  for (const name of ['bobbin']) {
+    test(`"${name}": bundled, matching its pin`, async () => {
+      const c = await pets({ default: name });
+      assert.equal(c.status, 'PASS', c.detail);
+      assert.equal(c.detail, `${name}, Bellwether's own pet, bundled; sha256 matches its pin`);
+    });
+  }
   for (const name of ['BELLWETHER', 'Bellwether', 'bellwether.', 'Brah', 'Bryan']) {
     test(`${JSON.stringify(name)}: names are exact, never a PASS`, async () => {
       const c = await pets({ default: name });

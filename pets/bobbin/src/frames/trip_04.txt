@@ -1,0 +1,7 @@
+# trip 4 of 5: pushing up.
+part foot_trail 34 33
+part body_slide 6 28
+part wing_back 22 30
+part head_blink 6 15
+part scarf 9 30
+part beak 3 26

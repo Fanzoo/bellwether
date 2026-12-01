@@ -1,0 +1,10 @@
+# walk 1 of 4 (contact): the near foot forward, leaning into it.
+part leg_far 25 35
+part foot_far 23 37
+part leg 12 35
+part foot 10 37
+part body 10 22
+part head 9 8
+part beak 4 19
+part scarf 10 23
+part wing 19 28

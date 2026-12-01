@@ -1,0 +1,7 @@
+# A flipper swept back and raised.
+.........oooo
+.....ooooPPQo
+..oooPPPPQQo.
+.oSPPPQQQoo..
+oSSooooo.....
+.oo..........

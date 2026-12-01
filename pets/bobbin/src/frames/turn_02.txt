@@ -1,0 +1,8 @@
+# turn 2 of 3: side on, the head turned to you.
+part foot 12 37
+part foot 21 37
+part body 11 22
+part head_front 10 8
+part scarf 11 23
+part wing 19 28
+part beak_front 17 20

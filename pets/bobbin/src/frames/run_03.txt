@@ -1,0 +1,8 @@
+# run 3 of 4: a bump lifts the slide a pixel.
+part foot_trail 34 24
+part body_slide 6 27
+part wing_flap 22 28
+part head 3 14
+part beak 0 25
+part scarf_fly 13 25
+part spray_small 34 37

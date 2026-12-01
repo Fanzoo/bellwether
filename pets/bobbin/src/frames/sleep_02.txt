@@ -1,0 +1,7 @@
+# sleep 2 of 4: eyes closing.
+part foot_trail 34 30
+part body_slide 6 28
+part wing_back 22 32
+part head_blink 5 18
+part scarf 8 33
+part beak 2 29

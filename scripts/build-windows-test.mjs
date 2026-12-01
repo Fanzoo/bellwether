@@ -51,7 +51,10 @@ const TRIPLE = 'x86_64-pc-windows-msvc';
 /** The test folder's port: never the live brain's 47417. */
 export const TEST_PORT = 47491;
 /** Bellwether's own pets (crates/brain/src/pets.rs BUNDLED). */
-export const PETS = ['bellwether', 'brah', 'bryan'];
+export const PETS = [
+  'bellwether', 'brah', 'bryan',
+  'bobbin',
+];
 
 /** Where the config goes in the folder: the home's config.json (W7-1). */
 export const CONFIG_PATH = ['home', 'config.json'];

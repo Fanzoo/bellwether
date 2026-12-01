@@ -1,0 +1,8 @@
+# run 2 of 4: flat out on the ice.
+part foot_trail 35 27
+part body_slide 6 28
+part wing_back 22 32
+part head 3 16
+part beak 0 27
+part scarf_fly_low 13 27
+part spray 34 35

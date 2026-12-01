@@ -1,0 +1,8 @@
+# run 1 of 4: the push off, nose up a little.
+part foot_trail 34 26
+part body_slide 6 28
+part wing_flap 22 29
+part head 3 14
+part beak 0 25
+part scarf_fly 13 25
+part spray_small 35 36

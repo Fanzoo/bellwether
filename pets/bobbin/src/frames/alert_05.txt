@@ -1,0 +1,10 @@
+# alert 5 of 5: up again, still surprised.
+part foot_front 13 37
+part foot_front 22 37
+part wing_up_left 7 22
+part wing_up_right 29 22
+part body_front 11 22
+part head_front_wide 10 8
+part scarf_front 12 23
+part beak_front 17 20
+part bang 35 5

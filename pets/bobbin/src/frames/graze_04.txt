@@ -1,0 +1,9 @@
+# graze 4 of 4: a happy blink over lunch.
+part foot_far 21 37
+part foot 12 37
+part body 11 22
+part scarf 10 29
+part wing 19 28
+part head_blink 7 19
+part beak 2 30
+part fish 0 35
