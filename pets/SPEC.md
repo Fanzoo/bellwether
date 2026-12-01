@@ -5,18 +5,30 @@ words on purpose: no reference image, and no fetched or imported pet, is an inpu
 art. Everything in `pets/` is CC0-1.0 (`pets/LICENSE`). `scripts/build-pet.mjs` and the
 tests are code, under the repository's MIT licence.
 
-Two pets, both wearing a pilot's **flight helmet with goggles**. On both, the **helmet**
-carries the session colour, so the strip looks the same whichever pet is chosen:
+Every pet wears headgear that carries the session colour: the **flight helmet with
+goggles** by default, or a hat of its own drawn in the mask tones.
 
-| Id | What it is | Status |
+| Id | What it is | Headgear |
 |---|---|---|
-| `bellwether` | an original sheep in a flight helmet; the default (`pets.default` absent means `bellwether`) | M10a, required for 1.0 |
-| `brah` | an aviator goose: a Canada goose in a flight helmet with goggles, a little cheeky | M10b, after 1.0 (approved 2026-10-19) |
+| `bellwether` | an original sheep; the default (`pets.default` absent means `bellwether`) | flight helmet |
+| `brah` | an aviator goose: a Canada goose, a little cheeky | flight helmet |
+| `bryan` | a cute 8-bit zombie | flight helmet |
+| `bobbin` | a penguin | flight helmet |
+| `brrrnie` | a snowman | top hat |
+| `beti` | a yeti | flight helmet |
+| `barnaby` | a cartoon Krampus, never frightening | flight helmet |
+| `boo` | a friendly ghost | flight helmet |
+| `bavaria` | a woman in a dirndl | flight helmet |
+| `brau` | a man in lederhosen | alpine hat |
+| `blitz` | a vintage American football player | leather football helmet |
+| `biscuit` | a hockey player | hockey helmet with a short visor |
+| `brook` | a brook trout | flight helmet |
 
-`bellwether` and `brah` are reserved names: `bellwether pets import` and the setup
-window's Import… refuse them. The product stays Bellwether, and "sheep" and "lamb" stay
-the general terms; the goose's subagents may be called goslings where that reads better.
-One pet draws the whole strip; mixing pets per session is out of scope.
+All of these are bundled with the app, and their names are reserved: `bellwether pets
+import` and the setup window's Import… refuse them. The product stays Bellwether, and
+"sheep" and "lamb" stay the general terms; the goose's subagents may be called goslings
+where that reads better. One pet draws the whole strip; mixing pets per session is out of
+scope.
 
 ## The source form
 
@@ -134,7 +146,7 @@ block, no time, gamma or text chunks), writes a desktopPet-format `animations.xm
 PNG embedded as base64, and records `{sha256, bytes, animationMap}` under `bundled` in
 `pets.lock.json`. A rebuild from the same sources is byte-identical.
 
-## The shared rules (both pets)
+## The shared rules (all pets)
 
 - **Animations**, named after Bellwether's behaviours: `walk`, `run`, `graze` and `chew`,
   `sleep` (enter) and `sleep loop`, `alert`, `turn`, `trip`, `sit`, `dizzy`, `arrive`,
@@ -160,12 +172,12 @@ PNG embedded as base64, and records `{sha256, bytes, animationMap}` under `bundl
 - **Tile: 40 × 40.** Feet stand on row 39, the tile's bottom row, so the strip's ground
   line holds. Fitting the helmet into 40 rows is a review point, not a reason to change
   the tile.
-- **The colour mask is the helmet.** The helmet (shell, ear flaps, chin strap) is drawn
-  only in the three mask tones: dark `#730073`, mid `#b300b3` (the session colour lands
-  there exactly), light `#ff7aff`. Nothing else may fall in the tinter's window. Goggles,
-  wool, feathers, face, beak, eyes, legs and feet are never mask tones. The helmet shows
-  in every frame of every mapped animation (the tests ask for at least 8 mask pixels, 4 of
-  them the mid tone).
+- **The colour mask is the headgear.** The flight helmet (shell, ear flaps, chin strap),
+  or the pet's own hat, is drawn only in the three mask tones: dark `#730073`, mid
+  `#b300b3` (the session colour lands there exactly), light `#ff7aff`. Nothing else may
+  fall in the tinter's window. Goggles, wool, feathers, face, beak, eyes, legs and feet
+  are never mask tones. The headgear shows in every frame of every mapped animation (the
+  tests ask for at least 8 mask pixels, 4 of them the mid tone).
 - **Contrast with the session colour** (CIEDE2000, for each of the 8 default palette
   colours tinted through the strip's tinter): dark edge colours (the outline, or any
   colour with L* ≤ 35) that touch the helmet are at least 20 from one of the three tinted

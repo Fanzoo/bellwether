@@ -706,15 +706,19 @@ see is in the README):
 
 ### Bellwether's own pets
 
-The app has three pets of its own, each in a flight helmet that takes the session
-colour: the sheep `bellwether`, the default, the aviator goose `brah` (milestone
-M10b) and the zombie aviator `bryan`. Their art is committed under CC0-1.0 in `pets/`, as text sources that
-`scripts/build-pet.mjs` builds into `pets/<name>/animations.xml`; `pets/SPEC.md`
-describes the source form and the design. Set `"pets": { "default": "brah" }` in
-config.json (or choose it in the setup window's Pet step) for geese, or `"bryan"` for zombies. With no
-`pets.default` in config.json, the strip draws the sheep, from the checkout
-(a development build) or from the app's Resources, only while it matches its pin in
-`pets.lock.json`. The names `bellwether`, `brah` and `bryan` can't be used by `pets import`.
+The app has thirteen pets of its own, each with headgear that takes the session colour (a
+flight helmet, or a hat of its own): the sheep `bellwether`, the default, the aviator
+goose `brah` (milestone M10b), the zombie aviator `bryan`, and `bobbin` (a penguin),
+`brrrnie` (a snowman), `beti` (a yeti), `barnaby` (a Krampus), `boo` (a ghost),
+`bavaria` and `brau` (an Oktoberfest pair), `blitz` (a football player), `biscuit` (a
+hockey player) and `brook` (a brook trout). Their art is committed under CC0-1.0 in
+`pets/`, as text sources that `scripts/build-pet.mjs` builds into
+`pets/<name>/animations.xml`; `pets/SPEC.md` describes the source form and the design.
+Choose one in the setup window's Pet step, or set `"pets": { "default": "brah" }` (any of
+these names) in config.json. With no `pets.default` in config.json, the strip draws the
+sheep, from the checkout (a development build) or from the app's Resources, only while it
+matches its pin in `pets.lock.json`. These names (`BUNDLED` in `scripts/build-pet.mjs`)
+can't be used by `pets import`.
 
 ```
 node scripts/build-pet.mjs build bellwether        # after editing pets/bellwether/src or pet.json (or: build brah, build --all)
