@@ -1,8 +1,7 @@
 # Releasing Bellwether
 
 How a version of Bellwether.app gets from a commit to users: a draft GitHub release built
-by CI, published by hand, then the app's updater and the Homebrew tap pick it up
-(distribution plan D7, milestone 9).
+by CI, published by hand, then the app's updater and the Homebrew tap pick it up.
 
 | Piece | Where |
 |---|---|
@@ -20,8 +19,8 @@ material lives in GitHub environments and in your own offline backup.
 
 ## One-time setup
 
-Do these once, in order. Steps 1 and 2 reuse what milestone 1 already set up for local
-notarization if you still have the files.
+Do these once, in order. Steps 1 and 2 reuse the files from local notarization, if you
+already have them.
 
 0. **Tools, in a checkout of the repository** (a fresh clone needs all of these):
    - Node 22.9 or later (`node --version`), Xcode's command-line tools
@@ -51,7 +50,7 @@ notarization if you still have the files.
    It asks for a password; use a strong one. It writes `updater.key` (private) and
    `updater.key.pub` (public). **Back up `updater.key` and its password offline, in two
    places** (a password manager plus an encrypted drive, say). Losing either means
-   installed copies can never be updated again (plan R9); there is no recovery.
+   installed copies can never be updated again; there is no recovery.
 4. **Put the public key in the repository.** Paste the single line of
    `~/BellwetherRelease/updater.key.pub` (**`.pub`**: the repository is public) as
    `plugins.updater.pubkey` in `shell/src-tauri/tauri.dist.conf.json`, replacing the
@@ -97,8 +96,6 @@ notarization if you still have the files.
      `gh secret set TAP_GITHUB_TOKEN --env homebrew-tap -R Fanzoo/bellwether`.
 
 ## Each release
-
-These steps were used as written for 0.2.0-rc.1, rc.2 and rc.3.
 
 1. Bump the version everywhere it lives, run the suite, commit (for a full release such as
    1.0.0, write its `## <version>` section in `CHANGELOG.md` first: `check` refuses a full
@@ -159,9 +156,12 @@ state, colours and imported pets), the logs and the app's preferences and caches
 either way: Homebrew can't edit Claude Code's settings. Afterwards, `launchctl list | grep
 fanzootechnology` should print nothing.
 
-## Proving milestone 9 (the "Done when" items only you can do)
+## Checking the release pipeline by hand
 
-1. **A tagged draft.** Do "Each release" steps 1–4 for `v0.2.0-rc.1`. Done when step 4's
+After a change to `release.yml`, the signing steps, the secrets' handling or the updater,
+prove it with pre-releases (`X.Y.Z-rc.N`) before a real version:
+
+1. **A tagged draft.** Do "Each release" steps 1–4 for an rc. Done when step 4's
    `spctl` accepts the DMG and the draft has the DMG, the archive and `.sig`,
    `latest.json` and `SHA256SUMS`.
 2. **No secret in the log.** In a terminal, without echoing the values:
@@ -175,16 +175,14 @@ fanzootechnology` should print nothing.
    rm /tmp/release-log.txt
    ```
 
-   Every count must be 0 (GitHub shows masked values as `***`). This needs repeating only
-   when `release.yml`, the signing steps or the secrets' handling change; v1.0.0 changed
-   none of them.
-3. **Install rc.1.** Publish rc.1 as the latest release (step 5). Quit any running
+   Every count must be 0 (GitHub shows masked values as `***`).
+3. **Install the rc.** Publish it as the latest release (step 5). Quit any running
    Bellwether, drag the DMG's app to /Applications, open it, and in the setup window turn
    on start at login, grant Accessibility (sheep on the Dock) and Automation for your
    terminal (click a sheep). Check `bellwether doctor` (or
    `/Applications/Bellwether.app/Contents/MacOS/Bellwether doctor`).
-4. **Release rc.2** the same way (`version 0.2.0-rc.2`, commit, tag, approve, check,
-   publish as latest).
+4. **Release the next rc** the same way (`version`, commit, tag, approve, check, publish
+   as latest).
 5. **Update through the menu.** In a terminal: `node scripts/health-gap.mjs --port 47417
    --seconds 300`. Then in the menu-bar sheep: *Check for Updates…* > *Install and
    Relaunch*. Done when:
@@ -200,7 +198,7 @@ fanzootechnology` should print nothing.
    - Accessibility and Automation still hold: `bellwether doctor`'s accessibility line says
      granted to the strip, sheep sit on the Dock, and clicking a sheep still focuses its tab with no new
      prompt.
-6. **Homebrew.** After the tap PR for rc.2 is merged, on a Mac or user account without
+6. **Homebrew.** After the tap PR for the second rc is merged, on a Mac or user account without
    /Applications/Bellwether.app (or after moving it to the Trash):
    `brew install --cask fanzoo/tap/bellwether`, then in a new terminal `which bellwether`
    (Homebrew's bin) and `bellwether doctor`.

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Ten more pets to choose from.
+Ten more pets to choose from, and Quiet mode still shows you which session needs you.
 
 - **Ten new pets:** Bobbin (a penguin), Brrrnie (a snowman), Beti (a yeti), Barnaby (a
   Krampus), Boo (a ghost), Bavaria and Brau (an Oktoberfest pair), Blitz (a football
@@ -11,6 +11,14 @@ Ten more pets to choose from.
   `"pets": { "default": "bobbin" }` (or another name) in config.json.
 - **Their names are now reserved.** If you imported a pet under one of these names, the
   bundled one is drawn instead; import yours again under another name to keep using it.
+- **Snow under the winter pets.** A pet can graze on grass, snow or nothing; the winter
+  pets graze on snow. Set `"pets": { "ground": { "<name>": "grass" } }` (or `"snow"`,
+  `"none"`) in config.json to choose for any pet.
+- **Quiet mode shows the sheep that needs you.** Quiet still stops the animation and hides
+  the flock, but a session waiting on you now keeps its sheep, faded and standing still,
+  under its "!".
+- **The setup window's last step lists what needs you first**, each check with a
+  coloured status.
 
 ## 1.2.0
 

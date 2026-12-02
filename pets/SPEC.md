@@ -136,7 +136,7 @@ source of truth.
 node scripts/build-pet.mjs build <name>       sources -> animations.xml and its pin
 node scripts/build-pet.mjs build --all
 node scripts/build-pet.mjs --check            in npm test and CI: fails if either differs
-node scripts/build-pet.mjs review <name> [--out <dir>]   the review sheets (acceptance f)
+node scripts/build-pet.mjs review <name> [--out <dir>]   the review sheets
 ```
 
 The build resolves every frame, refuses any character not in the palette, any mask role
@@ -152,8 +152,7 @@ PNG embedded as base64, and records `{sha256, bytes, animationMap}` under `bundl
   `sleep` (enter) and `sleep loop`, `alert`, `turn`, `trip`, `sit`, `dizzy`, `arrive`,
   `leave`, `hop`, `lie`. `arrive` and `leave` may reuse walk and run frames; `chew` may
   reuse graze frames.
-- **`carried` and `land`**, for the planned drag along the strip (a later milestone; the
-  strip doesn't play them yet). `carried`: the pet dangling while held from above, at
+- **`carried` and `land`**, played when a sheep is dragged along the strip. `carried`: the pet dangling while held from above, at
   about the helmet or scruff, legs kicking gently, looping, 2–4 frames. `land`: a short
   drop and settle, 2–4 frames, ending in a pose that flows into walk or graze. A pet
   without them (any imported pet) falls back to walk.
@@ -201,7 +200,7 @@ frame is drawn fresh from this description.
 - **No horns.** The helmet covers the head, and a second coloured shape would compete
   with it.
 
-As drawn (review round 3, every animation; 53 unique frames): the body is a cream cloud
+As drawn (every animation; 53 unique frames): the body is a cream cloud
 of wool about 24 × 18 pixels with scalloped curls, lit from the upper left; the head is
 about 20 × 18, overlapping the front of the body, so the sheep reads as mostly head and
 wool. The helmet is a round leather dome with a two-pixel light rim along the top, the
@@ -236,9 +235,7 @@ darker. A pale-yellow `star` colour is used only for the dizzy stars.
 
 ## The goose (`brah`)
 
-Rewritten 2026-10-19 for the maintainer's decision after review round 1 (distribution
-plan, deviation 141): round 1's white goose read as a duck, so the goose is a Canada
-goose.
+A white goose read as a duck at strip size, so the goose is a Canada goose.
 
 - A **Canada goose**, a little cheeky. It wears the **flight helmet with goggles in
   every frame**.
@@ -268,8 +265,7 @@ goose.
   field marks above were written from general knowledge of the species, not from an
   image.
 
-As drawn (review round 2, every animation; 53 unique frames; approved by the maintainer
-2026-10-19): the goose stands about 39 pixels tall. A small black head under the helmet (a
+As drawn (every animation; 53 unique frames): the goose stands about 39 pixels tall. A small black head under the helmet (a
 round dome with a light rim, goggles pushed up on its front, and a short ear flap that
 stops above the chinstrap); no chin strap, so the white chinstrap shows whole, from the
 cheek down under the throat. A long black neck, lit along its front edge, rising from
@@ -304,9 +300,6 @@ is an overlay, as on the sheep.
 
 ## The zombie (`bryan`)
 
-The maintainer asked for a cute 8-bit zombie named Bryan, wearing the helmet, bundled,
-and approved both review rounds (2026-10-28).
-
 - A **cute cartoon zombie**, small and big-headed, in chunky 8-bit pixel art. Goofy, never
   gory: no blood, no exposed bone, no wounds beyond a stitched scar.
 - It wears the **flight helmet with goggles in every frame**, drawn as on the sheep (the
@@ -325,8 +318,7 @@ and approved both review rounds (2026-10-28).
   reverse, sinking back into a heap of dirt, but the strip drops a leaving pet only once it is
   off the strip, so for now he runs off like the sheep.
 
-Round 1 drew walk, turn, sit and arrive; round 2 the other behaviours: 17 animations, 57
-frames. From the front the eyes are bigger (one wide, one droopy) so the face reads at
+17 animations, 57 frames. From the front the eyes are bigger (one wide, one droopy) so the face reads at
 strip size; the profile keeps the small droopy eye.
 
 ## The winter pets (`bobbin`, `brrrnie`, `beti`, `barnaby`)
