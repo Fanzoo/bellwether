@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
 Ten more pets to choose from, and Quiet mode still shows you which session needs you.
 
