@@ -97,19 +97,27 @@ already have them.
 
 ## Each release
 
-1. Bump the version everywhere it lives, run the suite, commit (for a full release such as
-   1.0.0, write its `## <version>` section in `CHANGELOG.md` first: `check` refuses a full
-   release without it):
+1. On a branch from `main`, bump the version everywhere it lives, run the suite, commit,
+   and open a PR (`main` only takes changes through a PR). For a full release such as
+   1.3.0, turn `CHANGELOG.md`'s `## Unreleased` into `## <version>` first: `check` refuses
+   a full release without its section.
 
    ```
-   node scripts/release.mjs version 0.2.0-rc.1
+   git checkout -b release/1.3.0
+   node scripts/release.mjs version 1.3.0
    npm test && npm run test:cargo
-   git commit -am "Release 0.2.0-rc.1"
-   node scripts/release.mjs check v0.2.0-rc.1      # versions, bundle id, feed and key agree
+   node scripts/release.mjs check v1.3.0      # versions, bundle id, feed and key agree
+   git commit -am "Release 1.3.0"
    ```
 
-2. Tag the commit you just pushed to main, and push the tag: `git push origin main`, then
-   `git tag v0.2.0-rc.1 && git push origin v0.2.0-rc.1`.
+2. Merge the PR, then tag the release commit as it landed on `main` (a rebase merge gives
+   it a new hash) and push the tag:
+
+   ```
+   git checkout main && git pull --ff-only
+   git log -1 --oneline                       # the "Release 1.3.0" commit
+   git tag v1.3.0 && git push origin v1.3.0
+   ```
 3. In the Actions tab, the `release` run waits for your approval (the environment's
    reviewer). **Before approving**, open the run and check that its commit is the one you
    tagged on `main` (a `v*` tag can point at any commit, and that commit's workflow and
@@ -122,8 +130,8 @@ already have them.
 
    ```
    shasum -a 256 -c SHA256SUMS
-   spctl --assess --type open --context context:primary-signature -vvv Bellwether_0.2.0-rc.1_universal.dmg
-   xcrun stapler validate Bellwether_0.2.0-rc.1_universal.dmg
+   spctl --assess --type open --context context:primary-signature -vvv Bellwether_<version>_universal.dmg
+   xcrun stapler validate Bellwether_<version>_universal.dmg
    ```
 
    `spctl` must say `accepted` and `source=Notarized Developer ID`. (The publish job's own
