@@ -222,6 +222,7 @@
         "carried": "carried",
         "land": "land"
       },
+      "ground": "snow",
       "overlays": {
         "18": [
           {
@@ -285,6 +286,7 @@
         "carried": "carried",
         "land": "land"
       },
+      "ground": "snow",
       "overlays": {
         "21": [
           {
@@ -348,6 +350,7 @@
         "carried": "carried",
         "land": "land"
       },
+      "ground": "snow",
       "overlays": {
         "18": [
           {
@@ -411,6 +414,7 @@
         "carried": "carried",
         "land": "land"
       },
+      "ground": "snow",
       "overlays": {
         "18": [
           {
@@ -474,6 +478,7 @@
         "carried": "carried",
         "land": "land"
       },
+      "ground": "none",
       "overlays": {
         "18": [
           {
@@ -789,6 +794,7 @@
         "carried": "carried",
         "land": "land"
       },
+      "ground": "none",
       "overlays": {
         "18": [
           {

@@ -1,4 +1,5 @@
 {
+  "ground": "snow",
   "title": "Yeti aviator",
   "animations": {
     "walk": {"frames": ["walk_01", "walk_02", "walk_03", "walk_04"], "interval": 160, "x": -2, "repeat": "10", "next": {"walk": 100}},
