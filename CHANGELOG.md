@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **The winter pets really do graze on snow now.** The 1.3.0 notes said they did, but none
+  of them set a ground, so they drew grass. Bobbin, Brrrnie, Beti and Barnaby now graze on
+  snow, and Boo and Brook on nothing. Your `pets.ground` setting still wins.
+
 ## 1.3.0
 
 Ten more pets to choose from, and Quiet mode still shows you which session needs you.

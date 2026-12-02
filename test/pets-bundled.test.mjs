@@ -341,3 +341,9 @@ describe('(g) provenance', () => {
     for (const name of PETS) assert.ok(n.includes(`"${name}"`), `NOTICE names ${name}`);
   });
 });
+
+test('the winter pets stand in snow, the ghost and the trout on nothing, and the rest on the default grass', () => {
+  const pins = lock().bundled;
+  const own = { bobbin: 'snow', brrrnie: 'snow', beti: 'snow', barnaby: 'snow', boo: 'none', brook: 'none' };
+  for (const name of PETS) assert.equal(pins[name].ground, own[name], `${name}'s own ground`);
+});

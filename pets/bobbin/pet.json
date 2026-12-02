@@ -1,4 +1,5 @@
 {
+  "ground": "snow",
   "title": "Penguin aviator",
   "animations": {
     "walk": {"frames": ["walk_01", "walk_02", "walk_03", "walk_04"], "interval": 140, "x": -1, "repeat": "10", "next": {"walk": 100}},

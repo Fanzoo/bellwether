@@ -151,6 +151,9 @@ default.** You can override it for any pet, by name, with `"grass"`, `"snow"` or
 }
 ```
 
+Of the bundled pets, `bobbin`, `brrrnie`, `beti` and `barnaby` graze on snow by default, and
+`boo` and `brook` on nothing.
+
 Your setting wins over a pet's own: a bundled pet may name a different default in its
 `pet.json` ([`pets/SPEC.md`](pets/SPEC.md)), and any pet that names none gets grass. An
 imported pet gets grass unless you set it here. Like other `pets` settings, it applies
