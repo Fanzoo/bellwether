@@ -59,9 +59,7 @@ describe('repository setup', () => {
     assert.match(r, /desktopPet[\s\S]*eSheep/);
     assert.match(r, /never committed or bundled/);
     assert.doesNotMatch(r, /agents\/bellwether|PLAN\.md|hub `\.env`|hub-root/);
-    // the developer doc names the repository's own docs/DISTRIBUTION-PLAN.md and
-    // docs/WINDOWS-PLAN.md, never a hub's
-    assert.doesNotMatch(read('docs', 'DEVELOPMENT.md'), /agents\/bellwether|(?<!DISTRIBUTION-|WINDOWS-)PLAN\.md|hub `\.env`|hub-root/);
+    assert.doesNotMatch(read('docs', 'DEVELOPMENT.md'), /agents\/bellwether|PLAN\.md|hub `\.env`|hub-root/);
   });
   test('the README is for the installed app: the cask or the DMG, the setup window, the CLI on PATH; the checkout, Node and the old name are in docs/DEVELOPMENT.md', () => {
     const r = read('README.md');
@@ -116,9 +114,9 @@ describe('repository setup', () => {
     assert.match(migration, /migrate --undo --write/);
     assert.match(migration, /\*\*before\*\* pulling v1\.0\.0/);
   });
-  test('`npm run test:rust` and `./bellwether` are named only in the history files', () => {
-    const history = new Set([path.join('docs', 'DISTRIBUTION-PLAN.md'), path.join('test', 'DIVERGENCES.md'), 'CHANGELOG.md']);
-    const docs = ['README.md', 'NOTICE', 'THIRD-PARTY.md', 'CHANGELOG.md', path.join('docs', 'DEVELOPMENT.md'), path.join('docs', 'RELEASING.md'), path.join('docs', 'DISTRIBUTION-PLAN.md'), path.join('test', 'DIVERGENCES.md'), path.join('pets', 'SPEC.md')].filter((f) => fs.existsSync(path.join(AGENT_DIR, f)));
+  test('`npm run test:rust` and `./bellwether` are named only in CHANGELOG.md', () => {
+    const history = new Set(['CHANGELOG.md']);
+    const docs = ['README.md', 'NOTICE', 'THIRD-PARTY.md', 'CHANGELOG.md', 'CLAUDE.md', path.join('docs', 'DEVELOPMENT.md'), path.join('docs', 'RELEASING.md'), path.join('docs', 'ARCHITECTURE.md'), path.join('pets', 'SPEC.md')].filter((f) => fs.existsSync(path.join(AGENT_DIR, f)));
     const bad = docs.filter((f) => !history.has(f) && /npm run test:rust|\.\/bellwether\b/.test(read(f)));
     assert.deepEqual(bad, []);
   });
@@ -143,7 +141,7 @@ describe('Markdown code fences', () => {
    * README's signed-app section did, milestone 5).
    */
   test('no fence line carries text: a closing fence is bare, an opening one names one language at most', () => {
-    const files = ['README.md', 'NOTICE', 'THIRD-PARTY.md', path.join('docs', 'DEVELOPMENT.md'), path.join('docs', 'RELEASING.md'), path.join('docs', 'DISTRIBUTION-PLAN.md'), path.join('test', 'DIVERGENCES.md')].filter((f) => fs.existsSync(path.join(AGENT_DIR, f)));
+    const files = ['README.md', 'NOTICE', 'THIRD-PARTY.md', 'CLAUDE.md', path.join('docs', 'DEVELOPMENT.md'), path.join('docs', 'RELEASING.md'), path.join('docs', 'ARCHITECTURE.md')].filter((f) => fs.existsSync(path.join(AGENT_DIR, f)));
     const bad = [];
     for (const f of files) {
       let open = false;

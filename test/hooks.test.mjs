@@ -239,7 +239,7 @@ describe('flags that take a value are never optional', () => {
   }
 });
 
-describe('test/DIVERGENCES.md 21 and 22: wording and depth, each brain its own', () => {
+describe('hooks: the not-laid-out wording and the token message', () => {
   test('the "not laid out" summary names the backup folder, and a missing token names BELLWETHER_HOOK_TOKEN', () => {
     const dir = tempDir();
     const file = path.join(dir, 'settings.json');

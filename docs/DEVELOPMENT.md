@@ -12,8 +12,7 @@ Its web side is `shell/src/`. Node runs the test suite and the development scrip
 
 The Node brain (`brain/` and its shell shim: the repository install) was the first
 version and the Rust port's conformance oracle. It was deleted in v1.0.0; its last version
-is tag `v0.2.0-rc.3`, and `test/DIVERGENCES.md` records where the Rust brain deliberately
-differs from it.
+is tag `v0.2.0-rc.3`.
 
 ## The two hook guarantees, in code
 
@@ -267,7 +266,7 @@ keeps the plain name.
   - The strip asks macOS to leave it out of screen captures (`privacy.captureExclusion`,
     `sharingType none`). Newer macOS capture APIs may ignore that, so it isn't relied on.
     Its default differs by OS: on on macOS, off on Windows (where it would also take the
-    sheep out of your own screenshots; Windows plan WD5). `config.example.json` leaves the
+    sheep out of your own screenshots). `config.example.json` leaves the
     key out so each OS gets its default; set it to `true` or `false` to choose. The shell
     log's `privacy:` line says which it is and why.
     The shell reads its config only when it starts: after changing `privacy.*` (or
@@ -419,7 +418,7 @@ These need your hands, your eyes or a screen permission, so they aren't automate
     `config.json` and restart the shell. herdr sessions are still placed (through
     iTerm2 or the process tree), and `bellwether doctor` shows `herdr CLI`. Remove the
     setting afterwards.
-16. **Moving a sheep** (milestone 12). Use a test build on a free port with a scratch
+16. **Moving a sheep**. Use a test build on a free port with a scratch
     home; make sheep with `bellwether replay <fixture> --tag <name>` against that port, and
     one real session with `claude --settings <scratch hooks file>` for the clicks.
     1. Click versus drag, with a mouse and with a trackpad (tap, click-and-drag,
@@ -442,8 +441,8 @@ These need your hands, your eyes or a screen permission, so they aren't automate
 
 ## The signed app
 
-`docs/DISTRIBUTION-PLAN.md` made Bellwether one signed, notarized `Bellwether.app`,
-released as a DMG and a Homebrew cask. The app runs without Node. A Mac that still runs
+Bellwether ships as one signed, notarized `Bellwether.app`, released as a DMG and a
+Homebrew cask. The app runs without Node. A Mac that still runs
 the repository version (0.1, from a checkout with Node) moves into it with `bellwether
 migrate --to-app`, or the setup window's first step (see "Moving a repository install into
 the app" below).
@@ -459,7 +458,7 @@ below.
   the CLI: `serve`, `record`, `status [--watch] [--json]`, `mute`/`unmute`, `show`/`hide`,
   `replay`, `token init|rotate`, `hooks print|install|uninstall`, `doctor`, `pets import`,
   `migrate`, `autostart status|install|uninstall`, `version`, `help`. Their flags and
-  output are the old Node CLI's, except where `test/DIVERGENCES.md` says otherwise.
+  output are the old Node CLI's, with a few deliberate differences, each pinned by a test.
 
 Its files live in `~/Library/Application Support/Bellwether/`: `hook-token`, `config.json`
 (optional; every key has a default), `state.json`, `shell-state.json`, `recordings/` and
@@ -467,7 +466,7 @@ imported pets (`pets/`, pinned in `pets.user.lock.json`). Logs go to
 `~/Library/Logs/Bellwether/` (`brain.log`, `shell.log`). `BELLWETHER_HOME` overrides that
 folder (logs then go to `<home>/logs/`), and `BELLWETHER_CONFIG` names another config file.
 
-**The setup window** (milestone 7) opens on the app's first launch, and again from the
+**The setup window** opens on the app's first launch, and again from the
 menu-bar sheep's *Set up Bellwether…* or `open -b <bundle id> --args --onboarding`. It
 walks through, in order: start at login (both login items; recommended), the hooks (the
 exact diff `bellwether hooks install` would apply to `~/.claude/settings.json`, token
@@ -545,7 +544,7 @@ fails a bellwether hook entry that sets `"onFailure": "block"`.
 bellwether pets import ~/Downloads/mypet/animations.xml   # check, copy and pin a desktopPet file (16 MiB, UTF-8, no DOCTYPE, tiles up to 64)
 bellwether migrate --from <repository>                    # preview: what a repository install's token, config, colours and hooks would become
 bellwether migrate --from <repository> --write            # do it; its LaunchAgents are listed and left alone
-bellwether migrate --to-app                               # preview the whole move into the app (D9): token, files, LaunchAgents, hooks
+bellwether migrate --to-app                               # preview the whole move into the app: token, files, LaunchAgents, hooks
 bellwether migrate --to-app --write                       # do it (Bellwether.app's own executable; refuses a development binary)
 bellwether migrate --undo [--write]                       # put the LaunchAgents and the settings file back
 ```
@@ -658,8 +657,7 @@ More about `autostart`:
   init`, with `BELLWETHER_HOME` for a test build): without one the agent would exit at once
   and launchd would restart it every 10 s.
 - A test build (`--test-port`/`--test-home`) may only use `--brain-only`: a test build's
-  strip never starts at login. (Before milestone 5 the reason was that such a strip would
-  use the live defaults, port 47417; it now takes the bundle's test port and home.)
+  strip never starts at login.
 - `uninstall --write` also stops this bundle's running strip.
 - Outside Bellwether.app (a development binary from `target-dev/`) `install` and
   `uninstall` refuse with exit 2: there are no login items to change.
@@ -708,7 +706,7 @@ see is in the README):
 
 The app has thirteen pets of its own, each with headgear that takes the session colour (a
 flight helmet, or a hat of its own): the sheep `bellwether`, the default, the aviator
-goose `brah` (milestone M10b), the zombie aviator `bryan`, and `bobbin` (a penguin),
+goose `brah`, the zombie aviator `bryan`, and `bobbin` (a penguin),
 `brrrnie` (a snowman), `beti` (a yeti), `barnaby` (a Krampus), `boo` (a ghost),
 `bavaria` and `brau` (an Oktoberfest pair), `blitz` (a football player), `biscuit` (a
 hockey player) and `brook` (a brook trout). Their art is committed under CC0-1.0 in
@@ -726,14 +724,18 @@ node scripts/build-pet.mjs --check                 # npm test and CI run this to
 node scripts/build-pet.mjs review bellwether --out /tmp/review   # the review sheets
 ```
 
-## Windows (in progress)
+## Windows
 
-Windows is being built milestone by milestone (docs/WINDOWS-PLAN.md, W1–W10). Today
-(W1, W2's first part): the strip and its demo flock, the brain, and the console CLI
-(`bin\bellwether.exe`, the `console-cli` feature) for real sessions through
-`claude --settings`. There is no installer yet, and sheep are not yet placed on their
-terminal's monitor (W3).
+The same code builds for Windows (`cfg(windows)` seams; see docs/ARCHITECTURE.md). There
+is no Windows installer build yet, so Windows is run and checked from the test folder.
 
+- **On a Windows PC:** clone with `git config --global core.autocrlf false` first (the
+  fixtures and pinned pets are compared byte for byte), then install the Visual Studio
+  Build Tools (C++ workload), Rust 1.99 (`rustup`), Node 22 and Git for Windows.
+  `npm run test:cargo` works from any shell. `npm test` sets `NODE_OPTIONS` in POSIX
+  syntax, so run it from Git Bash, or set
+  `npm config set script-shell "C:\\Program Files\\Git\\bin\\bash.exe"`. CI's Windows
+  job runs the cargo tests and builds the test folder, not the Node suite.
 - **Compiling for Windows on a Mac:** `rustup target add x86_64-pc-windows-msvc`, then
   `cargo install cargo-xwin` and `brew install llvm lld` (cargo-xwin downloads Microsoft's
   CRT and SDK headers on first use; LLVM supplies `clang-cl`, `llvm-lib` and `lld-link`):
@@ -743,21 +745,24 @@ terminal's monitor (W3).
   node scripts/build-windows-test.mjs --xwin
   ```
   It compiles and links; it can't run the tests or the exe. CI's `windows` job does.
-- **The test folder** (`shell/src-tauri/target-dev/windows-test/bellwether-windows-test/`,
-  and CI's `bellwether-windows-test` artifact): an unsigned `Bellwether.exe` built with
+- **The test folder** (`node scripts/build-windows-test.mjs`, in
+  `shell/src-tauri/target-dev/windows-test/bellwether-windows-test/`, and CI's
+  `bellwether-windows-test` artifact): an unsigned `Bellwether.exe` built with
   `--features test-build`, `bin\bellwether.exe` (`--features console-cli`), `run-test.cmd`
   (the demo, `--sessions` for real sessions, `--dump-desktop`), `cli.cmd` (the CLI with the
   folder's home and port), `config.json` on port 47491, the bundled pets and a README.
-  Both `.cmd` files set a scratch home beside themselves, and the test build refuses
-  `hooks install|uninstall` without `--settings`, `autostart install|uninstall` and port
-  47417 (W2-2), so it never writes `%APPDATA%\Bellwether`, `%USERPROFILE%\.claude` or uses
-  port 47417.
-- **The flags W1 added** (every OS): `--demo --demo-monitors` (the demo flock on a strip on
+  Both `.cmd` files set a scratch home beside themselves. For real sessions, run
+  `claude --settings <folder>\home\scratch-claude\settings.json`. The test build refuses
+  `hooks install|uninstall` without `--settings` and port 47417, and its start at login
+  uses its own Run values ("Bellwether (test)"), so it never touches the installed app's
+  `%APPDATA%\Bellwether`, `%USERPROFILE%\.claude` or port.
+- **Debugging flags** (every OS): `--demo --demo-monitors` (the demo flock on a strip on
   every monitor), `--heartbeat` (each page logs a heartbeat every 10 s and the shell logs a
-  silence of 25 s: the WebView2 throttling measure), and, in development and test builds
+  silence of 25 s, to catch WebView2 throttling), and, in development and test builds
   only, `--dump-desktop <file>` (Windows: the monitors, taskbar edges, processes and windows,
   never titles, command lines or environment).
-- **The by-hand checks** for each milestone are in its status in docs/WINDOWS-PLAN.md.
+- If CI's Windows job fails only at "Upload the test folder" (a GitHub storage error),
+  re-run the failed job.
 
 ## Licences of dependencies
 
@@ -821,8 +826,6 @@ without it makes `npm test` stop at once with the build command.
   the brain should now answer differently goes into the vectors instead.
 - **The golden fixtures** (`test/fixtures/s*.jsonl`) are rebuilt with `node
   test/fixtures/build-fixtures.mjs && node test/regen-expected.mjs`; read the diff.
-- `test/DIVERGENCES.md` is history: where the Rust brain deliberately differs from the
-  Node brain, each entry with the test that pins it. No new entries.
 - The `conformance` feature adds the hidden `__` commands (`__session`, `__json`, and
   `__env`, `__redact`, `__normalise`, `__fixture`, `__diff`, `__list`). No release build
   has it: `Bellwether __fixture` answers "unknown command" with exit 1.
