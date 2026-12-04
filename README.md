@@ -136,7 +136,9 @@ all (the app ignores `brain.nodePath` and `autostart` there). For example:
   far.
 
 The strip reads `config.json` when it starts: run `bellwether shell restart` after
-editing it. The `bubble` and `behaviour` keys belong to the brain, which reads them when it
+editing it. The pet (`pets.default`) is the exception: see
+[Switching pets](#settings-and-pets). The `bubble` and `behaviour` keys belong to the
+brain, which reads them when it
 starts (at your next login). `bellwether doctor` says if the file has a mistake.
 
 #### Grass, snow or nothing
@@ -156,20 +158,31 @@ Of the bundled pets, `bobbin`, `brrrnie`, `beti` and `barnaby` graze on snow by 
 
 Your setting wins over a pet's own: a bundled pet may name a different default in its
 `pet.json` ([`pets/SPEC.md`](pets/SPEC.md)), and any pet that names none gets grass. An
-imported pet gets grass unless you set it here. Like other `pets` settings, it applies
-after `bellwether shell restart`.
+imported pet gets grass unless you set it here. Like other `pets` settings except the
+pet itself, it applies after `bellwether shell restart`.
 
 **Pets.** The default pet is Bellwether's own sheep, in a flight helmet that takes the
 session's colour. You can use any pet in the
 [desktopPet](https://github.com/Adrianotiger/desktopPet) format (an `animations.xml`
-file): import it in the setup window's Pet step and choose it there, or from a terminal:
+file): import it in the setup window's Pet step, or from a terminal:
 
 ```
 bellwether pets import ~/Downloads/mypet/animations.xml
+bellwether pets use mypet
 ```
 
-The import checks the file, copies it into Bellwether's folder and pins it, then prints
-the `pets.default` and `animationMap` lines to put in `config.json`.
+The import checks the file, copies it into Bellwether's folder and pins it.
+
+**Switching pets.** Use the setup window's Pet step, or a terminal:
+
+```
+bellwether pets list
+bellwether pets use brah
+```
+
+`list` marks the pet in use with `*`, and shows the sheep first, then the rest by name.
+Both save `pets.default` in `config.json` (the rest of the file stays as it was), and a
+running strip changes within a second, without a restart. Editing `pets.default` by hand does the same.
 
 ## Commands
 
@@ -187,6 +200,7 @@ for a terminal; `bellwether help` lists everything.
 | `bellwether hooks uninstall --write` | Removes Bellwether's hooks, and only those |
 | `bellwether hooks print` | The hooks as a settings file of their own, for `claude --settings <file>` |
 | `bellwether autostart status` / `install --write` / `uninstall --write` | Start at login, on or off |
+| `bellwether pets list` / `pets use <name>` | The pets there are, and switching to one |
 | `bellwether pets import <animations.xml>` | Adds a pet of your own |
 | `bellwether token rotate --write` | A new hook token, with the hooks updated to match |
 | `bellwether version` | The version you're running |

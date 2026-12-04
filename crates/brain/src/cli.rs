@@ -779,16 +779,73 @@ pub fn hook_summary(plan: &bellwether_core::hooks::Plan, port: u16, backups: &Pa
 
 // ------------------------------------------------------------------ pets
 
-const PETS_USAGE: &str = "usage: bellwether pets import <animations.xml> [--name <name>] [--force]";
+const PETS_USAGE: &str = "usage: bellwether pets list | use <name> | import <animations.xml> [--name <name>] [--force]";
 
-/// `bellwether pets import <file> [--name <name>] [--force]` (plan D8).
+/// `bellwether pets list`: every pet the strip could draw, `*` on the one it draws. The
+/// sheep, the default, comes first; the rest are in alphabetical order of their names.
+fn pets_list(args: &[String]) -> CmdResult {
+    cliargs::parse(args, &[], &[], 0)?;
+    let home = home::dir();
+    let config = config(&home)?;
+    let current = config.merged.get("pets").get("default").as_str().map(bellwether_core::jsstr::to_string_lossy).unwrap_or_else(|| crate::pets::DEFAULT_PET.into());
+    let mut list = crate::pets::listed(&home);
+    list.sort_by_cached_key(|p| (p.name != crate::pets::DEFAULT_PET, p.name.to_lowercase()));
+    let wide = list.iter().map(|p| p.name.len()).max().unwrap_or(0);
+    let mut text = String::new();
+    for p in &list {
+        let mark = if p.name == current { '*' } else { ' ' };
+        let about = match &p.problem {
+            Some(why) => format!("can't be loaded: {}", crate::pets::printable(why)),
+            None if p.imported => format!("{} (imported)", p.title).trim_start().to_string(),
+            None => p.title.clone(),
+        };
+        text.push_str(format!("{mark} {:wide$}  {about}", p.name).trim_end());
+        text.push('\n');
+    }
+    if !list.iter().any(|p| p.name == current) {
+        text.push_str(&format!("pets.default is {:?}, which isn't one of these (see `bellwether doctor`)\n", crate::pets::printable(&current)));
+    }
+    text.push_str("Switch with `bellwether pets use <name>`.\n");
+    out(&text);
+    Ok(exit::OK)
+}
+
+/// `bellwether pets use <name>`: the setup window's "Use this pet", from the terminal.
+fn pets_use(args: &[String]) -> CmdResult {
+    let a = cliargs::parse(args, &[], &[], 1)?;
+    let Some(name) = a.positional.first() else { return Err(bad(PETS_USAGE)) };
+    let home = home::dir();
+    let named = std::env::var("BELLWETHER_CONFIG").ok().filter(|c| !c.is_empty());
+    if named.is_some_and(|c| user_path(&c) != user_path(&home.join("config.json").to_string_lossy())) {
+        return Err(bad("BELLWETHER_CONFIG names another config file (read only), so the pet can't be changed here"));
+    }
+    let list = crate::pets::listed(&home);
+    let Some(pet) = list.iter().find(|p| p.name == *name) else {
+        let hint = match list.iter().find(|p| p.name.eq_ignore_ascii_case(name)) {
+            Some(p) => format!("pet names are exact. Did you mean \"{}\"?", p.name),
+            None => "`bellwether pets list` shows the ones there are.".to_string(),
+        };
+        return Err(bad(format!("{:?} isn't a pet Bellwether can load: {hint} Nothing was changed.", crate::pets::printable(name))));
+    };
+    if let Some(why) = &pet.problem {
+        return Err(bad(format!("{why} Nothing was changed.")));
+    }
+    let file = crate::pets::write_default(&home, &pet.name, pet.imported).map_err(bad)?;
+    out(&format!("the strip's pet is now {} ({}): a running strip follows within a second\n", pet.name, file.display()));
+    Ok(exit::OK)
+}
+
+/// `bellwether pets list`, `use <name>`, and `import <file> [--name <name>] [--force]` (plan D8).
 fn pets(args: &[String]) -> CmdResult {
     let Some(sub) = args.first().filter(|s| !s.starts_with("--")) else { return Err(bad(PETS_USAGE)) };
     if sub == "fetch" {
         return Err(bad("`pets fetch` isn't in the app: it downloads the eSheep art, which the app doesn't redistribute. Import a pet file you have with `bellwether pets import <animations.xml>`"));
     }
-    if sub != "import" {
-        return Err(bad(PETS_USAGE));
+    match sub.as_str() {
+        "list" => return pets_list(&args[1..]),
+        "use" => return pets_use(&args[1..]),
+        "import" => {}
+        _ => return Err(bad(PETS_USAGE)),
     }
     let a = cliargs::parse(&args[1..], &["force"], &["name"], 1)?;
     let Some(file) = a.positional.first() else { return Err(bad(PETS_USAGE)) };
@@ -798,7 +855,7 @@ fn pets(args: &[String]) -> CmdResult {
     // the layout's own line breaks stay (JSON already escapes C0 controls inside strings).
     let map = json::stringify_pretty(&Js::Obj(r.map.clone()), "  ").lines().map(crate::pets::printable).collect::<Vec<_>>().join("\n");
     out(&format!(
-        "{} {} ({}, {}×{} tiles, {} animations) to {}, pinned in {} (sha256 {}…).\nThe strip draws it with \"pets\": {{ \"default\": \"{}\" }} in config.json; a proposed \"animationMap\" entry for it, by name matching:\n\"{}\": {map}\n",
+        "{} {} ({}, {}×{} tiles, {} animations) to {}, pinned in {} (sha256 {}…).\nDraw it with `bellwether pets use {}` (it adds the map below). By hand: \"pets\": {{ \"default\": \"{}\" }} in config.json, with an \"animationMap\" entry proposed by name matching:\n\"{}\": {map}\n",
         if r.replaced { "replaced" } else { "imported" },
         r.name,
         if r.pet.title.is_empty() { "untitled".to_string() } else { crate::pets::printable(&r.pet.title) },
@@ -808,6 +865,7 @@ fn pets(args: &[String]) -> CmdResult {
         r.file.display(),
         crate::pets::lock_file(&home).display(),
         &r.sha256[..12],
+        r.name,
         r.name,
         r.name
     ));

@@ -604,6 +604,38 @@ pub fn import(home: &Path, source: &Path, name: Option<&str>, force: bool) -> Re
 
 // ------------------------------------------------------------------ choosing a pet
 
+/// A pet `bellwether pets list` shows.
+#[derive(Debug)]
+pub struct Listed {
+    pub name: String,
+    /// From the pet's file, made safe to print; may be empty.
+    pub title: String,
+    pub imported: bool,
+    /// Why the strip won't load it (an imported file that changed since its import).
+    pub problem: Option<String>,
+}
+
+/// Bellwether's own pets whose files match their pins, in their fixed order, then the
+/// imported ones: what the setup window lists.
+pub fn listed(home: &Path) -> Vec<Listed> {
+    let title = |bytes: &[u8]| still(bytes).map(|s| s.title).unwrap_or_default();
+    let mut list: Vec<Listed> = BUNDLED
+        .iter()
+        .filter_map(|name| {
+            let bytes = std::fs::read(bundled_file(name)).ok().filter(|b| bundled_sha(name) == Some(sha256_hex(b)))?;
+            Some(Listed { name: name.to_string(), title: title(&bytes), imported: false, problem: None })
+        })
+        .collect();
+    for name in imported_names(home).into_iter().filter(|n| !reserved(n)) {
+        let (title, problem) = match load(home, &name) {
+            Ok(b) => (title(&b), None),
+            Err(e) => (String::new(), Some(e)),
+        };
+        list.push(Listed { name, title, imported: true, problem });
+    }
+    list
+}
+
 /// Writes `name` into `<home>/config.json` as `pets.default`, keeping the rest of the file.
 /// An imported pet with no `pets.animationMap.<name>` there gets the map `pets import`
 /// proposes, so it walks (deviation 64). The caller has checked the pet can be loaded.
