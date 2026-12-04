@@ -1,5 +1,6 @@
 //! The menu-bar icon: Quiet (alerts only), Hide everything (for screen sharing), Show
-//! labels, Set up Bellwether… (the app only), Quit.
+//! labels, Pet, Set up Bellwether… (the app only), Quit. On Windows, the same menu on the
+//! notification-area icon.
 //! Everything here runs in Rust; the webview gains no command or permission.
 //!
 //! - "Quiet (alerts only)" (id `mute`) is the brain's do-not-disturb (POST /control), the
@@ -7,6 +8,10 @@
 //!   The strip stops animating, but a sheep that needs you still shows, faded, under its "!".
 //! - "Hide everything (for screen sharing)" (id `hide`) hides the whole strip, "!"
 //!   included; it and Show labels are the shell's own, kept in data/shell-state.json.
+//! - "Pet" (id `pet`) is a submenu of the pets the setup window lists, a check mark on the
+//!   one the strip draws (item ids `pet:<name>`). Choosing one is the setup window's "Use
+//!   this pet" (onboarding.rs `switch_pet`). Greyed out where config.json can't be changed
+//!   here (a development build, BELLWETHER_CONFIG).
 //! - "Set up Bellwether…" (id `setup`, Bellwether.app only) opens the onboarding window
 //!   (plan D6, milestone 7).
 //! - "Check for Updates…" (id `updates`, only in a build that updates itself: updater.rs)
@@ -21,7 +26,7 @@
 
 use std::sync::{Arc, Mutex};
 use tauri::image::Image;
-use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::TrayIconBuilder;
 use tauri::{AppHandle, Manager, Wry};
 
@@ -44,6 +49,68 @@ pub struct TrayItems {
     pub mute: CheckMenuItem<Wry>,
     pub hide: CheckMenuItem<Wry>,
     pub labels: CheckMenuItem<Wry>,
+    pub pet: Submenu<Wry>,
+    /// The Pet submenu's items, by pet name.
+    pub pets: Mutex<Vec<(String, CheckMenuItem<Wry>)>>,
+}
+
+/// What the Pet submenu shows: (name, label) for each pet that can be chosen, and the one
+/// the strip draws. Pets the strip can't load are left out. The sheep, the default, comes
+/// first; the rest are in alphabetical order of their labels, without case.
+pub fn pet_choices(pets: &serde_json::Value) -> (Vec<(String, String)>, String) {
+    let list = pets["list"].as_array().map(Vec::as_slice).unwrap_or_default();
+    let mut choices: Vec<(String, String)> = list
+        .iter()
+        .filter(|p| p.get("problem").is_none())
+        .filter_map(|p| {
+            let name = p["name"].as_str()?;
+            // As the setup window words it: the pet's title, then the name the CLI takes.
+            let label = match p["title"].as_str().filter(|t| !t.is_empty()) {
+                Some(t) => format!("{t} ({name})"),
+                None => name.to_string(),
+            };
+            // A menu reads "&" as a keyboard mnemonic; doubled, it is shown.
+            Some((name.to_string(), label.replace('&', "&&")))
+        })
+        .collect();
+    choices.sort_by_cached_key(|(name, label)| (name != bellwether_brain::pets::DEFAULT_PET, label.to_lowercase()));
+    (choices, pets["current"].as_str().unwrap_or_default().to_string())
+}
+
+/// Fills the Pet submenu from what the setup window would list now (a pet imported since
+/// is there), or greys it out where the pet can't be changed. Called when the tray is
+/// built and when config.json or the imported pets change.
+pub fn refresh_pets(app: &AppHandle<Wry>) {
+    let Some(items) = app.try_state::<TrayItems>() else { return };
+    let onboarding = app.state::<crate::onboarding::Onboarding>();
+    let editable = onboarding.pet_files().is_some();
+    let config = app.state::<crate::Shared>().config.read().unwrap().clone();
+    let (choices, current) = if editable { pet_choices(&onboarding.pets(&config)) } else { Default::default() };
+    let filled = (|| -> tauri::Result<()> {
+        let mut pets = items.pets.lock().unwrap();
+        for (_, item) in pets.drain(..) {
+            items.pet.remove(&item)?;
+        }
+        for (name, label) in &choices {
+            let item = CheckMenuItem::with_id(app, format!("pet:{name}"), label, true, *name == current, None::<&str>)?;
+            items.pet.append(&item)?;
+            pets.push((name.clone(), item));
+        }
+        items.pet.set_enabled(!choices.is_empty())
+    })();
+    match filled {
+        Ok(()) => log(&format!("tray: Pet menu: {} pet(s), {current:?} checked", choices.len())),
+        Err(e) => log(&format!("warning: the tray's Pet menu not filled ({e}); `bellwether pets use <name>` still works")),
+    }
+}
+
+/// The check mark on the pet the strip draws, and on no other (a click toggles its own).
+fn check_pet(app: &AppHandle<Wry>) {
+    let Some(items) = app.try_state::<TrayItems>() else { return };
+    let current = crate::onboarding::pet_of(&app.state::<crate::Shared>().config.read().unwrap()).to_string();
+    for (name, item) in items.pets.lock().unwrap().iter() {
+        let _ = item.set_checked(*name == current);
+    }
 }
 
 /// One line at the top of the tray menu.
@@ -125,13 +192,14 @@ pub fn late_notice(app: &AppHandle<Wry>, text: String) {
 /// waiting sheep's "!"; "Hide everything" hides the whole strip, "!" included.
 pub const QUIET: &str = "Quiet (alerts only)";
 pub const HIDE: &str = "Hide everything (for screen sharing)";
+pub const PET: &str = "Pet";
 pub const SETUP: &str = "Set up Bellwether…";
 pub const UPDATES: &str = "Check for Updates…";
 
 /// The menu, top to bottom, as words (the log line and its test).
 pub fn menu_words(notices: usize, setup: bool, updates: bool) -> String {
     format!(
-        "{}{QUIET}, {HIDE}, Show labels, {}{}Quit",
+        "{}{QUIET}, {HIDE}, Show labels, {PET}, {}{}Quit",
         if notices == 0 { String::new() } else { format!("{notices} notice(s), ") },
         if setup { format!("{SETUP}, ") } else { String::new() },
         if updates { format!("{UPDATES}, ") } else { String::new() }
@@ -149,7 +217,9 @@ pub fn build(app: &AppHandle<Wry>, kept: Kept, muted: bool, notices: &[Notice], 
     let hide = CheckMenuItem::with_id(app, "hide", HIDE, true, kept.hidden, None::<&str>)?;
     let labels = CheckMenuItem::with_id(app, "labels", "Show labels", true, kept.show_labels, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit Bellwether", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&mute, &hide, &labels, &PredefinedMenuItem::separator(app)?])?;
+    // Empty and greyed until refresh_pets fills it, below.
+    let pet = Submenu::with_id(app, "pet", PET, false)?;
+    let menu = Menu::with_items(app, &[&mute, &hide, &labels, &PredefinedMenuItem::separator(app)?, &pet])?;
     if setup {
         menu.append(&MenuItem::with_id(app, "setup", SETUP, true, None::<&str>)?)?;
     }
@@ -173,8 +243,9 @@ pub fn build(app: &AppHandle<Wry>, kept: Kept, muted: bool, notices: &[Notice], 
         .show_menu_on_left_click(true)
         .on_menu_event(|app, event| on_menu(app, event.id().as_ref()))
         .build(app)?;
-    app.manage(TrayItems { menu: menu.clone(), has_notices: Mutex::new(!notices.is_empty()), mute, hide, labels });
+    app.manage(TrayItems { menu: menu.clone(), has_notices: Mutex::new(!notices.is_empty()), mute, hide, labels, pet, pets: Mutex::new(Vec::new()) });
     drop(late);
+    refresh_pets(app);
     log(&format!("tray: {}", menu_words(notices.len(), setup, updates)));
     Ok(())
 }
@@ -208,6 +279,21 @@ fn on_menu(app: &AppHandle<Wry>, id: &str) {
             log(&format!("tray: hide {} labels {}", kept.hidden, kept.show_labels));
             brain.update_view(|v| v.show_labels = kept.show_labels);
             sync(app, brain.muted(), kept);
+        }
+        id if id.starts_with("pet:") => {
+            let name = id["pet:".len()..].to_string();
+            log(&format!("tray: pet {name}"));
+            let app = app.clone();
+            // Off the main thread: it reads and writes files.
+            std::thread::spawn(move || {
+                let drawn = crate::onboarding::pet_of(&app.state::<crate::Shared>().config.read().unwrap()) == name;
+                if !drawn {
+                    if let Err(e) = crate::onboarding::switch_pet(&app, &name) {
+                        log(&format!("warning: tray pet {name} failed: {e}"));
+                    }
+                }
+                check_pet(&app);
+            });
         }
         "setup" => {
             log("tray: Set up Bellwether…");
@@ -342,9 +428,9 @@ mod tests {
     /// say which one keeps the "!" (Quiet) and which hides everything (Hide everything).
     #[test]
     fn the_switches_say_what_they_hide() {
-        assert_eq!(menu_words(0, false, false), "Quiet (alerts only), Hide everything (for screen sharing), Show labels, Quit");
-        assert_eq!(menu_words(1, true, false), "1 notice(s), Quiet (alerts only), Hide everything (for screen sharing), Show labels, Set up Bellwether…, Quit");
-        assert_eq!(menu_words(0, true, true), "Quiet (alerts only), Hide everything (for screen sharing), Show labels, Set up Bellwether…, Check for Updates…, Quit");
+        assert_eq!(menu_words(0, false, false), "Quiet (alerts only), Hide everything (for screen sharing), Show labels, Pet, Quit");
+        assert_eq!(menu_words(1, true, false), "1 notice(s), Quiet (alerts only), Hide everything (for screen sharing), Show labels, Pet, Set up Bellwether…, Quit");
+        assert_eq!(menu_words(0, true, true), "Quiet (alerts only), Hide everything (for screen sharing), Show labels, Pet, Set up Bellwether…, Check for Updates…, Quit");
         let src = include_str!("tray.rs");
         let code = src.split("#[cfg(test)]").next().unwrap();
         // (Split, so tester-m3's scan of tray.rs for menu ids doesn't count these.)
@@ -367,6 +453,26 @@ mod tests {
         let build = code.split("pub fn build(").nth(1).unwrap().split("\n}\n").next().unwrap();
         assert!(build.find("let mut late = LATE.lock().unwrap();").unwrap() < build.find("late.drain(..)").unwrap());
         assert!(build.find("app.manage(TrayItems").unwrap() < build.find("drop(late);").unwrap(), "held until the tray is managed");
+    }
+
+    #[test]
+    fn the_pet_menu_offers_the_loadable_pets_and_checks_the_current_one() {
+        let pets = serde_json::json!({ "current": "brah", "list": [
+            { "name": "brah", "kind": "bundled", "title": "Aviator goose" },
+            { "name": "bellwether", "kind": "bundled", "title": "Bellwether sheep" },
+            { "name": "mine", "kind": "imported", "title": "" },
+            { "name": "rock", "kind": "imported", "title": "Rock & roll" },
+            { "name": "stale", "kind": "imported", "problem": "changed after it was imported" },
+        ] });
+        let (choices, current) = pet_choices(&pets);
+        let want = [("bellwether", "Bellwether sheep (bellwether)"), ("brah", "Aviator goose (brah)"), ("mine", "mine"), ("rock", "Rock && roll (rock)")];
+        // The sheep first, though "Aviator goose" sorts before it.
+        assert_eq!(choices, want.map(|(n, l)| (n.to_string(), l.to_string())));
+        assert_eq!(current, "brah");
+        let src = include_str!("tray.rs");
+        let code = src.split("#[cfg(test)]").next().unwrap();
+        let arm = code.split("id if id.starts_with(\"pet:\") => {").nth(1).unwrap().split("\"setup\" => {").next().unwrap();
+        assert!(arm.contains("crate::onboarding::switch_pet(&app, &name)") && arm.contains("check_pet(&app);"));
     }
 
     /// Milestone 9: the item only asks updater.rs to check (on its own thread); the tray

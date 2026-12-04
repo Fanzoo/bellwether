@@ -56,7 +56,8 @@ Now open a new Claude Code session: a sheep walks onto the strip. Ask Claude to 
 something that needs your permission, and the sheep turns to face you with a bubble. If no
 sheep appears, run `bellwether doctor`: it says what's wrong and what to do next.
 
-To come back to the window later: menu-bar sheep > *Set up Bellwether…*.
+To change pets later: menu-bar sheep > *Pet*. To come back to the window: menu-bar sheep >
+*Set up Bellwether…*.
 
 ## What the sheep mean
 
@@ -97,6 +98,9 @@ To come back to the window later: menu-bar sheep > *Set up Bellwether…*.
 - *Hide everything (for screen sharing)*: hides the whole strip, "!" included. Same as
   `bellwether hide` / `bellwether show`. Both are remembered across restarts.
 - *Show labels*: every sheep shows its project's name.
+- *Pet*: choose which pet the strip draws, your imported ones included: the sheep first,
+  then the rest from A to Z. The check mark is the one in use, and a choice takes effect at
+  once. On Windows, the same menu is on the notification-area icon.
 - *Set up Bellwether…*: the setup window again.
 - *Check for Updates…*: see [Updates](#updates).
 - *Quit Bellwether*: quits the strip. The brain keeps running if it starts at login, so
@@ -173,7 +177,8 @@ bellwether pets use mypet
 
 The import checks the file, copies it into Bellwether's folder and pins it.
 
-**Switching pets.** Use the setup window's Pet step, or a terminal:
+**Switching pets.** Use the menu bar's *Pet* menu, the setup window's Pet step, or a
+terminal:
 
 ```
 bellwether pets list
@@ -181,7 +186,7 @@ bellwether pets use brah
 ```
 
 `list` marks the pet in use with `*`, and shows the sheep first, then the rest by name.
-Both save `pets.default` in `config.json` (the rest of the file stays as it was), and a
+All three save `pets.default` in `config.json` (the rest of the file stays as it was), and a
 running strip changes within a second, without a restart. Editing `pets.default` by hand does the same.
 
 ## Commands
@@ -200,7 +205,7 @@ for a terminal; `bellwether help` lists everything.
 | `bellwether hooks uninstall --write` | Removes Bellwether's hooks, and only those |
 | `bellwether hooks print` | The hooks as a settings file of their own, for `claude --settings <file>` |
 | `bellwether autostart status` / `install --write` / `uninstall --write` | Start at login, on or off |
-| `bellwether pets list` / `pets use <name>` | The pets there are, and switching to one |
+| `bellwether pets list` / `pets use <name>` | The menu's *Pet*: the pets there are, and switching to one |
 | `bellwether pets import <animations.xml>` | Adds a pet of your own |
 | `bellwether token rotate --write` | A new hook token, with the hooks updated to match |
 | `bellwether version` | The version you're running |
