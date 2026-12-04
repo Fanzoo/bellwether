@@ -263,8 +263,8 @@
       }
     },
     "brrrnie": {
-      "sha256": "c13ff467c4b41722984fe7ad2fcf93eed0567417a8d6f0a62b11cc3adc26215a",
-      "bytes": 72493,
+      "sha256": "6fdc5c58df25b04fb975ee9823487d529f9ece9364f46a1dd121f5046de1f071",
+      "bytes": 72477,
       "animationMap": {
         "walk": "walk",
         "run": "run",
