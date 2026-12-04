@@ -1055,6 +1055,7 @@ fn privacy_loop(app: tauri::AppHandle, brain: Arc<Brain>, sharing_names: Vec<Str
             if p != pet_stamp {
                 pet_stamp = p;
                 onboarding::follow_pet(&app);
+                tray::refresh_pets(&app);
             }
         }
         if !sharing_names.is_empty() && now.duration_since(last_poll) >= privacy::SHARING_POLL {

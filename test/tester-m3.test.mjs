@@ -64,7 +64,9 @@ describe('webview surface', () => {
     const ids = [...tray.matchAll(/with_id\(app, "([a-z]+)"/g)].map((m) => m[1]);
     // M7: "setup" (Set up Bellwether…) only opens the onboarding window, from Rust.
     // M9: "updates" (Check for Updates…) only asks updater.rs to check, from Rust.
-    assert.deepEqual(ids, ['mute', 'hide', 'labels', 'quit', 'setup', 'updates']);
+    // "pet" (the Pet submenu) writes through onboarding.rs, as the setup window does; its
+    // items' ids are `pet:<name>`.
+    assert.deepEqual(ids, ['mute', 'hide', 'labels', 'quit', 'pet', 'setup', 'updates']);
     // the strip's seven commands stay seven; the onboarding window's eleven live in onboarding.rs
     assert.equal([...fs.readFileSync(path.join(TAURI, 'src', 'lib.rs'), 'utf8').matchAll(/#\[tauri::command\]/g)].length, 7);
     assert.equal([...fs.readFileSync(path.join(TAURI, 'src', 'onboarding.rs'), 'utf8').matchAll(/#\[tauri::command\]/g)].length, 11);

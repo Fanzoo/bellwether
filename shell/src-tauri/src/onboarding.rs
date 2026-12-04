@@ -992,6 +992,16 @@ fn choose_pet_file<R: Runtime>(_app: &AppHandle<R>) -> Result<Option<PathBuf>, S
     Err("the file panel is for macOS and Windows".into())
 }
 
+/// Makes `name` the strip's pet now: written to config.json, then the strips reload. The
+/// setup window's Pet step and the tray's Pet menu both come here.
+pub fn switch_pet<R: Runtime>(app: &AppHandle<R>, name: &str) -> Result<Value, String> {
+    let current = app.state::<crate::Shared>().config.read().unwrap().clone();
+    let config = app.state::<Onboarding>().pet_select(name, &current)?;
+    *app.state::<crate::Shared>().config.write().unwrap() = config.clone();
+    reload_strips(app);
+    Ok(config)
+}
+
 /// pets.default changed on disk: the strips reload with the new pet.
 pub fn follow_pet<R: Runtime>(app: &AppHandle<R>) {
     let running = app.state::<crate::Shared>().config.read().unwrap().clone();
@@ -1089,13 +1099,7 @@ pub async fn pet_select(window: tauri::WebviewWindow, app: AppHandle, name: Stri
     }
     let a = app.clone();
     let n = name.clone();
-    let config = blocking(move || {
-        let current = a.state::<crate::Shared>().config.read().unwrap().clone();
-        a.state::<Onboarding>().pet_select(&n, &current)
-    })
-    .await??;
-    *app.state::<crate::Shared>().config.write().unwrap() = config.clone();
-    reload_strips(&app);
+    let config = blocking(move || switch_pet(&a, &n)).await??;
     let pets = app.state::<Onboarding>().pets(&config);
     Ok(json!({ "current": name, "pets": pets }))
 }
