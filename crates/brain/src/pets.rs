@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 
 use bellwether_core::hooks::{sha256_hex, write_replace};
 use bellwether_core::json::{self, Js, Obj};
+use bellwether_core::lossless::{self, LObj, Lj};
 use bellwether_core::persist::write_atomic;
 
 use crate::{exit, BrainError};
@@ -599,6 +600,89 @@ pub fn import(home: &Path, source: &Path, name: Option<&str>, force: bool) -> Re
     write_atomic(&lf, &home.join(format!(".pets.user.lock.json.{}.tmp", std::process::id())), &text, 0o644).map_err(|e| BrainError::new(format!("can't write {} ({e}); the pet was copied but isn't pinned, so the strip won't load it: run the import again", lf.display()), exit::UNEXPECTED))?;
     let map = propose_map(&pet);
     Ok(Imported { name, file: target, sha256, pet, map, replaced })
+}
+
+// ------------------------------------------------------------------ choosing a pet
+
+/// A pet `bellwether pets list` shows.
+#[derive(Debug)]
+pub struct Listed {
+    pub name: String,
+    /// From the pet's file, made safe to print; may be empty.
+    pub title: String,
+    pub imported: bool,
+    /// Why the strip won't load it (an imported file that changed since its import).
+    pub problem: Option<String>,
+}
+
+/// Bellwether's own pets whose files match their pins, in their fixed order, then the
+/// imported ones: what the setup window lists.
+pub fn listed(home: &Path) -> Vec<Listed> {
+    let title = |bytes: &[u8]| still(bytes).map(|s| s.title).unwrap_or_default();
+    let mut list: Vec<Listed> = BUNDLED
+        .iter()
+        .filter_map(|name| {
+            let bytes = std::fs::read(bundled_file(name)).ok().filter(|b| bundled_sha(name) == Some(sha256_hex(b)))?;
+            Some(Listed { name: name.to_string(), title: title(&bytes), imported: false, problem: None })
+        })
+        .collect();
+    for name in imported_names(home).into_iter().filter(|n| !reserved(n)) {
+        let (title, problem) = match load(home, &name) {
+            Ok(b) => (title(&b), None),
+            Err(e) => (String::new(), Some(e)),
+        };
+        list.push(Listed { name, title, imported: true, problem });
+    }
+    list
+}
+
+/// Writes `name` into `<home>/config.json` as `pets.default`, keeping the rest of the file.
+/// An imported pet with no `pets.animationMap.<name>` there gets the map `pets import`
+/// proposes, so it walks (deviation 64). The caller has checked the pet can be loaded.
+/// Returns the file written.
+pub fn write_default(home: &Path, name: &str, imported: bool) -> Result<PathBuf, String> {
+    let file = home.join("config.json");
+    let old = match std::fs::read_to_string(&file) {
+        Ok(t) => Some(t),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+        Err(e) => return Err(format!("cannot read {}: {}", file.display(), bellwether_core::config::io_code(&e))),
+    };
+    let mapped = old.as_deref().and_then(|t| json::parse(t).ok()).is_some_and(|c| c.get("pets").get("animationMap").as_obj().is_some_and(|m| m.keys().iter().any(|k| *k == name)));
+    let map = (imported && !mapped).then(|| load(home, name).ok().and_then(|b| check(&b).ok()).map(|p| propose_map(&p))).flatten();
+    let text = set_pet_default(old.as_deref(), name, map.as_ref())?;
+    // Checked as the brain and the strip will read it before it replaces the file.
+    let parsed = json::parse(&text).map_err(|e| format!("internal: the new config.json doesn't parse ({e})"))?;
+    bellwether_core::config::Config::from_js(&parsed, "config.json").map_err(|e| format!("the new config.json would be refused ({}); nothing was written", e.message))?;
+    bellwether_core::persist::create_private_dir(home).map_err(|e| e.to_string())?;
+    write_atomic(&file, &home.join(format!(".config.json.{}.tmp", std::process::id())), &text, 0o600).map_err(|e| format!("cannot write {}: {e}", file.display()))?;
+    Ok(file)
+}
+
+/// config.json's text with `pets.default` set (and `pets.animationMap.<name>` when given),
+/// the rest of the file as it was, byte for byte: `lossless::edit` changes only the lines
+/// of what changed, and a one-line array or object stays on one line (M13).
+pub fn set_pet_default(old: Option<&str>, name: &str, map: Option<&Obj>) -> Result<String, String> {
+    let mut root = match old {
+        Some(t) => lossless::parse(t).map_err(|e| format!("config.json isn't valid JSON ({e}); fix it first, nothing was written"))?,
+        None => Lj::Obj(LObj::new()),
+    };
+    let obj = root.as_obj_mut().ok_or("config.json doesn't hold a JSON object; nothing was written")?;
+    if obj.get("pets").is_none() {
+        obj.set("pets", Lj::Obj(LObj::new()));
+    }
+    let pets = obj.get_mut("pets").and_then(Lj::as_obj_mut).ok_or("config.json's \"pets\" isn't an object; nothing was written")?;
+    pets.set("default", Lj::str(name));
+    if let Some(m) = map {
+        if pets.get("animationMap").is_none() {
+            pets.set("animationMap", Lj::Obj(LObj::new()));
+        }
+        let maps = pets.get_mut("animationMap").and_then(Lj::as_obj_mut).ok_or("config.json's \"pets.animationMap\" isn't an object; nothing was written")?;
+        maps.set(name, Lj::from_js(&Js::Obj(m.clone())));
+    }
+    Ok(match old {
+        Some(t) => lossless::edit(t, &root),
+        None => lossless::stringify(&root, "  ") + "\n",
+    })
 }
 
 #[cfg(test)]

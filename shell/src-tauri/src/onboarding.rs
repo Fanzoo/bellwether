@@ -541,24 +541,51 @@ impl Onboarding {
         let Some(entry) = entry.filter(|e| e.get("problem").is_none()) else {
             return Err(format!("{name:?} isn't a pet Bellwether can load (bundled or imported)"));
         };
-        let file = self.config_editable()?;
-        let old = match std::fs::read_to_string(&file) {
-            Ok(t) => Some(t),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-            Err(e) => return Err(format!("cannot read {}: {}", file.display(), bellwether_core::config::io_code(&e))),
-        };
-        let map = (entry["kind"] == "imported" && config.pointer(&format!("/pets/animationMap/{name}")).is_none())
-            .then(|| bellwether_brain::pets::load(&self.ctx.home, name).ok().and_then(|b| bellwether_brain::pets::check(&b).ok()).map(|p| bellwether_brain::pets::propose_map(&p)))
-            .flatten();
-        let text = set_pet_default(old.as_deref(), name, map.as_ref())?;
-        // Checked as the brain and the strip will read it before it replaces the file.
-        let parsed = bellwether_core::json::parse(&text).map_err(|e| format!("internal: the new config.json doesn't parse ({e})"))?;
-        bellwether_core::config::Config::from_js(&parsed, "config.json").map_err(|e| format!("the new config.json would be refused ({}); nothing was written", e.message))?;
-        bellwether_core::persist::create_private_dir(&self.ctx.home).map_err(|e| e.to_string())?;
-        bellwether_core::persist::write_atomic(&file, &self.ctx.home.join(format!(".config.json.{}.tmp", std::process::id())), &text, 0o600).map_err(|e| format!("cannot write {}: {e}", file.display()))?;
+        self.config_editable()?;
+        let file = bellwether_brain::pets::write_default(&self.ctx.home, name, entry["kind"] == "imported")?;
         log(&format!("onboarding: pets.default is now {name} ({})", file.display()));
         let merged = bellwether_core::config::load(&self.ctx.home, None).map_err(|e| e.message)?;
         serde_json::from_str(&bellwether_core::json::stringify(&merged.merged)).map_err(|e| e.to_string())
+    }
+
+    /// The files whose changes change the pet or the pets to choose from: config.json and
+    /// the imported pets' lock. None where the pet can't be changed here.
+    pub fn pet_files(&self) -> Option<[PathBuf; 2]> {
+        let config = self.config_editable().ok()?;
+        Some([config, bellwether_brain::pets::lock_file(&self.ctx.home)])
+    }
+
+    /// config.json names another pet than the strip is drawing (`bellwether pets use`, or
+    /// an edit by hand): the config the strip should use now, with only the pet and its
+    /// behaviour map taken from the file (other `pets` settings still wait for a restart).
+    /// None when the pet is the same, or the file or the pet can't be loaded.
+    pub fn pet_followed(&self, running: &Value) -> Option<Value> {
+        self.config_editable().ok()?;
+        let merged = match bellwether_core::config::load(&self.ctx.home, None) {
+            Ok(c) => c.merged,
+            Err(e) => {
+                log(&format!("warning: config.json changed but can't be read ({}); the pet stays", e.message));
+                return None;
+            }
+        };
+        let fresh: Value = serde_json::from_str(&bellwether_core::json::stringify(&merged)).ok()?;
+        let (name, now) = (pet_of(&fresh), pet_of(running));
+        if name == now {
+            return None;
+        }
+        if !self.pets(running)["list"].as_array().is_some_and(|l| l.iter().any(|p| p["name"] == name && p.get("problem").is_none())) {
+            log(&format!("warning: pets.default is now {name:?}, which can't be loaded; the strip keeps {now} (see `bellwether doctor`)"));
+            return None;
+        }
+        let mut next = if running.is_object() { running.clone() } else { json!({}) };
+        if !next["pets"].is_object() {
+            next["pets"] = json!({});
+        }
+        next["pets"]["default"] = json!(name);
+        if let Some(maps) = fresh.pointer("/pets/animationMap") {
+            next["pets"]["animationMap"] = maps.clone();
+        }
+        Some(next)
     }
 
     /// D6 step 6's Import…: `pets import` on the file the user chose in the panel.
@@ -648,32 +675,9 @@ pub fn other_handlers(settings: &Lj, port: u16) -> usize {
         .count()
 }
 
-/// config.json's text with `pets.default` set (and `pets.animationMap.<name>` when given),
-/// the rest of the file as it was, byte for byte: `lossless::edit` changes only the lines
-/// of what changed, and a one-line array or object stays on one line (M13).
-pub fn set_pet_default(old: Option<&str>, name: &str, map: Option<&bellwether_core::json::Obj>) -> Result<String, String> {
-    use bellwether_core::lossless::{self, LObj};
-    let mut root = match old {
-        Some(t) => lossless::parse(t).map_err(|e| format!("config.json isn't valid JSON ({e}); fix it first, nothing was written"))?,
-        None => Lj::Obj(LObj::new()),
-    };
-    let obj = root.as_obj_mut().ok_or("config.json doesn't hold a JSON object; nothing was written")?;
-    if obj.get("pets").is_none() {
-        obj.set("pets", Lj::Obj(LObj::new()));
-    }
-    let pets = obj.get_mut("pets").and_then(Lj::as_obj_mut).ok_or("config.json's \"pets\" isn't an object; nothing was written")?;
-    pets.set("default", Lj::str(name));
-    if let Some(m) = map {
-        if pets.get("animationMap").is_none() {
-            pets.set("animationMap", Lj::Obj(LObj::new()));
-        }
-        let maps = pets.get_mut("animationMap").and_then(Lj::as_obj_mut).ok_or("config.json's \"pets.animationMap\" isn't an object; nothing was written")?;
-        maps.set(name, Lj::from_js(&bellwether_core::json::Js::Obj(m.clone())));
-    }
-    Ok(match old {
-        Some(t) => lossless::edit(t, &root),
-        None => lossless::stringify(&root, "  ") + "\n",
-    })
+/// The pet a config names (`pets.default`), or the sheep.
+pub fn pet_of(config: &Value) -> &str {
+    config.pointer("/pets/default").and_then(Value::as_str).unwrap_or(bellwether_brain::pets::DEFAULT_PET)
 }
 
 fn dir_names(dir: &Path) -> Vec<String> {
@@ -988,6 +992,25 @@ fn choose_pet_file<R: Runtime>(_app: &AppHandle<R>) -> Result<Option<PathBuf>, S
     Err("the file panel is for macOS and Windows".into())
 }
 
+/// Makes `name` the strip's pet now: written to config.json, then the strips reload. The
+/// setup window's Pet step and the tray's Pet menu both come here.
+pub fn switch_pet<R: Runtime>(app: &AppHandle<R>, name: &str) -> Result<Value, String> {
+    let current = app.state::<crate::Shared>().config.read().unwrap().clone();
+    let config = app.state::<Onboarding>().pet_select(name, &current)?;
+    *app.state::<crate::Shared>().config.write().unwrap() = config.clone();
+    reload_strips(app);
+    Ok(config)
+}
+
+/// pets.default changed on disk: the strips reload with the new pet.
+pub fn follow_pet<R: Runtime>(app: &AppHandle<R>) {
+    let running = app.state::<crate::Shared>().config.read().unwrap().clone();
+    let Some(next) = app.state::<Onboarding>().pet_followed(&running) else { return };
+    log(&format!("config.json changed: pets.default is now {}", pet_of(&next)));
+    *app.state::<crate::Shared>().config.write().unwrap() = next;
+    reload_strips(app);
+}
+
 /// Reloads every strip window so it asks for its pet again.
 fn reload_strips<R: Runtime>(app: &AppHandle<R>) {
     for (label, w) in app.webview_windows() {
@@ -1076,13 +1099,7 @@ pub async fn pet_select(window: tauri::WebviewWindow, app: AppHandle, name: Stri
     }
     let a = app.clone();
     let n = name.clone();
-    let config = blocking(move || {
-        let current = a.state::<crate::Shared>().config.read().unwrap().clone();
-        a.state::<Onboarding>().pet_select(&n, &current)
-    })
-    .await??;
-    *app.state::<crate::Shared>().config.write().unwrap() = config.clone();
-    reload_strips(&app);
+    let config = blocking(move || switch_pet(&a, &n)).await??;
     let pets = app.state::<Onboarding>().pets(&config);
     Ok(json!({ "current": name, "pets": pets }))
 }
@@ -1481,24 +1498,49 @@ mod tests {
         let _ = std::fs::remove_dir_all(&base);
     }
 
+    /// `bellwether pets use` (or a hand edit) while the strip runs: the pet and its map
+    /// are followed, other `pets` settings are not, and a pet that can't load is ignored.
+    #[test]
+    fn a_pet_changed_on_disk_is_followed() {
+        let base = temp("follow");
+        let mut c = ctx(&base, None);
+        c.layout = Layout::App;
+        c.resources = Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(".."));
+        let ob = Onboarding::new(c);
+        let file = ob.ctx.home.join("config.json");
+        std::fs::create_dir_all(&ob.ctx.home).unwrap();
+        let running = json!({ "pets": { "scale": 1.5 } });
+        assert_eq!(ob.pet_followed(&running), None, "no config.json: the sheep still");
+        std::fs::write(&file, r#"{"pets":{"default":"brah","scale":3}}"#).unwrap();
+        let next = ob.pet_followed(&running).expect("another pet");
+        assert_eq!(next["pets"], json!({ "default": "brah", "scale": 1.5 }));
+        assert_eq!(ob.pet_followed(&next), None, "the same pet: no reload");
+        for bad in [r#"{"pets":{"default":"nothere"}}"#, "{nope"] {
+            std::fs::write(&file, bad).unwrap();
+            assert_eq!(ob.pet_followed(&next), None, "{bad}");
+        }
+        assert!(ob.pet_files().is_some_and(|f| f[0] == file));
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
     #[test]
     fn set_pet_default_writes_a_new_file_and_keeps_an_old_ones_layout() {
-        assert_eq!(set_pet_default(None, "tiny", None).unwrap(), "{\n  \"pets\": {\n    \"default\": \"tiny\"\n  }\n}\n");
+        assert_eq!(bellwether_brain::pets::set_pet_default(None, "tiny", None).unwrap(), "{\n  \"pets\": {\n    \"default\": \"tiny\"\n  }\n}\n");
         let old = "{\n\t\"port\": 47431,\n\t\"pets\": {\n\t\t\"default\": \"esheep64\"\n\t}\n}\n";
-        assert_eq!(set_pet_default(Some(old), "tiny", None).unwrap(), old.replace("esheep64", "tiny"));
-        assert!(set_pet_default(Some("[1]"), "tiny", None).is_err());
-        assert!(set_pet_default(Some("{\"pets\": 3}"), "tiny", None).is_err());
-        assert!(set_pet_default(Some("{nope"), "tiny", None).is_err());
+        assert_eq!(bellwether_brain::pets::set_pet_default(Some(old), "tiny", None).unwrap(), old.replace("esheep64", "tiny"));
+        assert!(bellwether_brain::pets::set_pet_default(Some("[1]"), "tiny", None).is_err());
+        assert!(bellwether_brain::pets::set_pet_default(Some("{\"pets\": 3}"), "tiny", None).is_err());
+        assert!(bellwether_brain::pets::set_pet_default(Some("{nope"), "tiny", None).is_err());
         // M13: the pet choice changes one line of config.example.json; its one-line arrays
         // (palette, sleep, redactPatterns, ...) stay on their lines.
         let example = include_str!("../../../config.example.json");
-        let brah = set_pet_default(Some(example), "brah", None).unwrap();
+        let brah = bellwether_brain::pets::set_pet_default(Some(example), "brah", None).unwrap();
         assert_eq!(brah, example.replacen("\"default\": \"bellwether\"", "\"default\": \"brah\"", 1));
-        assert_eq!(set_pet_default(Some(&brah), "bellwether", None).unwrap(), example);
+        assert_eq!(bellwether_brain::pets::set_pet_default(Some(&brah), "bellwether", None).unwrap(), example);
         // An imported pet's map goes in as a new key of the multi-line pets object.
         let mut map = bellwether_core::json::Obj::new();
         map.set("walk", bellwether_core::json::Js::Str("w".into()));
-        let tiny = set_pet_default(Some(example), "tiny", Some(&map)).unwrap();
+        let tiny = bellwether_brain::pets::set_pet_default(Some(example), "tiny", Some(&map)).unwrap();
         let changed: Vec<&str> = tiny.lines().filter(|l| !example.lines().any(|e| e == *l)).collect();
         assert_eq!(changed, ["    \"default\": \"tiny\",", "      },", "      \"tiny\": {", "        \"walk\": \"w\""], "{tiny}");
     }

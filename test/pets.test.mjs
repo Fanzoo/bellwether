@@ -167,3 +167,66 @@ test('pets import (the app, plan D8): checked, copied, pinned, and a file that f
   assert.doesNotMatch(e.stdout + e.stderr, /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/, 'a control character from the file reached the terminal');
   assert.match(e.stdout, /\?\]0;owned\?/);
 });
+
+test('pets list and pets use: the setup window\'s choice from the terminal, config.json otherwise kept byte for byte', () => {
+  const home = tempDir('pets-use-');
+  const config = path.join(home, 'config.json');
+  fs.writeFileSync(config, '{\n  "port": 47999\n}\n');
+  const env = { PATH: process.env.PATH, HOME: tempDir(), BELLWETHER_HOME: home, BELLWETHER_CONFIG: config };
+  const cli = (...a) => spawnBrainSync(['pets', ...a], { encoding: 'utf8', env });
+
+  const first = cli('list');
+  assert.equal(first.status, 0, first.stderr);
+  assert.match(first.stdout, /^\* bellwether +Bellwether sheep$/m, 'no pets.default: the sheep is marked');
+  assert.match(first.stdout, /^ {2}brah +Aviator goose$/m);
+  const names = (out) => [...out.matchAll(/^[* ] (\S+)/gm)].map((m) => m[1]);
+  const [sheep, ...rest] = names(first.stdout);
+  assert.equal(sheep, 'bellwether', 'the default first');
+  assert.deepEqual(rest, [...rest].sort(), 'then by name');
+
+  const r = cli('use', 'brah');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /the strip's pet is now brah/);
+  assert.deepEqual(JSON.parse(fs.readFileSync(config, 'utf8')), { port: 47999, pets: { default: 'brah' } });
+
+  const mine = '{\n  "port": 47999,\n  "pets": { "default": "brah", "scale": 2 }\n}\n';
+  fs.writeFileSync(config, mine);
+  assert.equal(cli('use', 'bryan').status, 0);
+  assert.equal(fs.readFileSync(config, 'utf8'), mine.replace('brah', 'bryan'));
+  assert.match(cli('list').stdout, /^\* bryan /m);
+
+  const kept = fs.readFileSync(config, 'utf8');
+  for (const [args, why] of [
+    [['use', 'nothere'], /isn't a pet Bellwether can load/],
+    [['use', 'Brah'], /Did you mean "brah"/],
+    [['use'], /usage: bellwether pets list \| use <name>/],
+  ]) {
+    const bad = cli(...args);
+    assert.equal(bad.status, 3, `${args}: ${bad.stderr}`);
+    assert.match(bad.stderr, why);
+  }
+  const other = path.join(tempDir(), 'other.json');
+  fs.writeFileSync(other, kept);
+  const named = spawnBrainSync(['pets', 'use', 'brah'], { encoding: 'utf8', env: { ...env, BELLWETHER_CONFIG: other } });
+  assert.equal(named.status, 3, 'BELLWETHER_CONFIG naming another file is read only');
+  assert.equal(fs.readFileSync(config, 'utf8'), kept, 'a refused use writes nothing');
+
+  // An imported pet is listed, and gets its behaviour map with the choice.
+  const src = path.join(tempDir(), 'mypet', 'animations.xml');
+  fs.mkdirSync(path.dirname(src), { recursive: true });
+  fs.writeFileSync(src, petXml());
+  assert.equal(cli('import', src).status, 0);
+  assert.match(cli('list').stdout, /^ {2}mypet +Invented test pet \(imported\)$/m);
+  assert.equal(names(cli('list').stdout).at(-1), 'mypet', 'an imported pet takes its place in the order');
+  assert.equal(cli('use', 'mypet').status, 0);
+  const after = JSON.parse(fs.readFileSync(config, 'utf8'));
+  assert.equal(after.pets.default, 'mypet');
+  assert.equal(after.pets.animationMap.mypet.walk, 'walk');
+
+  // One whose file changed since its import is listed with why, and refused.
+  fs.appendFileSync(path.join(home, 'pets', 'mypet', 'animations.xml'), '\n');
+  assert.match(cli('list').stdout, /mypet +can't be loaded: .*changed after it was imported/);
+  const stale = cli('use', 'mypet');
+  assert.equal(stale.status, 3);
+  assert.match(stale.stderr, /changed after it was imported.*Nothing was changed/);
+});
