@@ -541,21 +541,8 @@ impl Onboarding {
         let Some(entry) = entry.filter(|e| e.get("problem").is_none()) else {
             return Err(format!("{name:?} isn't a pet Bellwether can load (bundled or imported)"));
         };
-        let file = self.config_editable()?;
-        let old = match std::fs::read_to_string(&file) {
-            Ok(t) => Some(t),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-            Err(e) => return Err(format!("cannot read {}: {}", file.display(), bellwether_core::config::io_code(&e))),
-        };
-        let map = (entry["kind"] == "imported" && config.pointer(&format!("/pets/animationMap/{name}")).is_none())
-            .then(|| bellwether_brain::pets::load(&self.ctx.home, name).ok().and_then(|b| bellwether_brain::pets::check(&b).ok()).map(|p| bellwether_brain::pets::propose_map(&p)))
-            .flatten();
-        let text = set_pet_default(old.as_deref(), name, map.as_ref())?;
-        // Checked as the brain and the strip will read it before it replaces the file.
-        let parsed = bellwether_core::json::parse(&text).map_err(|e| format!("internal: the new config.json doesn't parse ({e})"))?;
-        bellwether_core::config::Config::from_js(&parsed, "config.json").map_err(|e| format!("the new config.json would be refused ({}); nothing was written", e.message))?;
-        bellwether_core::persist::create_private_dir(&self.ctx.home).map_err(|e| e.to_string())?;
-        bellwether_core::persist::write_atomic(&file, &self.ctx.home.join(format!(".config.json.{}.tmp", std::process::id())), &text, 0o600).map_err(|e| format!("cannot write {}: {e}", file.display()))?;
+        self.config_editable()?;
+        let file = bellwether_brain::pets::write_default(&self.ctx.home, name, entry["kind"] == "imported")?;
         log(&format!("onboarding: pets.default is now {name} ({})", file.display()));
         let merged = bellwether_core::config::load(&self.ctx.home, None).map_err(|e| e.message)?;
         serde_json::from_str(&bellwether_core::json::stringify(&merged.merged)).map_err(|e| e.to_string())
@@ -646,34 +633,6 @@ pub fn other_handlers(settings: &Lj, port: u16) -> usize {
         .flatten()
         .filter(|h| !installer::is_bellwether_handler(h, port))
         .count()
-}
-
-/// config.json's text with `pets.default` set (and `pets.animationMap.<name>` when given),
-/// the rest of the file as it was, byte for byte: `lossless::edit` changes only the lines
-/// of what changed, and a one-line array or object stays on one line (M13).
-pub fn set_pet_default(old: Option<&str>, name: &str, map: Option<&bellwether_core::json::Obj>) -> Result<String, String> {
-    use bellwether_core::lossless::{self, LObj};
-    let mut root = match old {
-        Some(t) => lossless::parse(t).map_err(|e| format!("config.json isn't valid JSON ({e}); fix it first, nothing was written"))?,
-        None => Lj::Obj(LObj::new()),
-    };
-    let obj = root.as_obj_mut().ok_or("config.json doesn't hold a JSON object; nothing was written")?;
-    if obj.get("pets").is_none() {
-        obj.set("pets", Lj::Obj(LObj::new()));
-    }
-    let pets = obj.get_mut("pets").and_then(Lj::as_obj_mut).ok_or("config.json's \"pets\" isn't an object; nothing was written")?;
-    pets.set("default", Lj::str(name));
-    if let Some(m) = map {
-        if pets.get("animationMap").is_none() {
-            pets.set("animationMap", Lj::Obj(LObj::new()));
-        }
-        let maps = pets.get_mut("animationMap").and_then(Lj::as_obj_mut).ok_or("config.json's \"pets.animationMap\" isn't an object; nothing was written")?;
-        maps.set(name, Lj::from_js(&bellwether_core::json::Js::Obj(m.clone())));
-    }
-    Ok(match old {
-        Some(t) => lossless::edit(t, &root),
-        None => lossless::stringify(&root, "  ") + "\n",
-    })
 }
 
 fn dir_names(dir: &Path) -> Vec<String> {
@@ -1483,22 +1442,22 @@ mod tests {
 
     #[test]
     fn set_pet_default_writes_a_new_file_and_keeps_an_old_ones_layout() {
-        assert_eq!(set_pet_default(None, "tiny", None).unwrap(), "{\n  \"pets\": {\n    \"default\": \"tiny\"\n  }\n}\n");
+        assert_eq!(bellwether_brain::pets::set_pet_default(None, "tiny", None).unwrap(), "{\n  \"pets\": {\n    \"default\": \"tiny\"\n  }\n}\n");
         let old = "{\n\t\"port\": 47431,\n\t\"pets\": {\n\t\t\"default\": \"esheep64\"\n\t}\n}\n";
-        assert_eq!(set_pet_default(Some(old), "tiny", None).unwrap(), old.replace("esheep64", "tiny"));
-        assert!(set_pet_default(Some("[1]"), "tiny", None).is_err());
-        assert!(set_pet_default(Some("{\"pets\": 3}"), "tiny", None).is_err());
-        assert!(set_pet_default(Some("{nope"), "tiny", None).is_err());
+        assert_eq!(bellwether_brain::pets::set_pet_default(Some(old), "tiny", None).unwrap(), old.replace("esheep64", "tiny"));
+        assert!(bellwether_brain::pets::set_pet_default(Some("[1]"), "tiny", None).is_err());
+        assert!(bellwether_brain::pets::set_pet_default(Some("{\"pets\": 3}"), "tiny", None).is_err());
+        assert!(bellwether_brain::pets::set_pet_default(Some("{nope"), "tiny", None).is_err());
         // M13: the pet choice changes one line of config.example.json; its one-line arrays
         // (palette, sleep, redactPatterns, ...) stay on their lines.
         let example = include_str!("../../../config.example.json");
-        let brah = set_pet_default(Some(example), "brah", None).unwrap();
+        let brah = bellwether_brain::pets::set_pet_default(Some(example), "brah", None).unwrap();
         assert_eq!(brah, example.replacen("\"default\": \"bellwether\"", "\"default\": \"brah\"", 1));
-        assert_eq!(set_pet_default(Some(&brah), "bellwether", None).unwrap(), example);
+        assert_eq!(bellwether_brain::pets::set_pet_default(Some(&brah), "bellwether", None).unwrap(), example);
         // An imported pet's map goes in as a new key of the multi-line pets object.
         let mut map = bellwether_core::json::Obj::new();
         map.set("walk", bellwether_core::json::Js::Str("w".into()));
-        let tiny = set_pet_default(Some(example), "tiny", Some(&map)).unwrap();
+        let tiny = bellwether_brain::pets::set_pet_default(Some(example), "tiny", Some(&map)).unwrap();
         let changed: Vec<&str> = tiny.lines().filter(|l| !example.lines().any(|e| e == *l)).collect();
         assert_eq!(changed, ["    \"default\": \"tiny\",", "      },", "      \"tiny\": {", "        \"walk\": \"w\""], "{tiny}");
     }
