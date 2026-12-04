@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Snowman aviator: built by scripts/build-pet.mjs from pets/brrrnie/src and pets/brrrnie/pet.json. CC0-1.0 (pets/LICENSE). Edit the sources, not this file. -->
+<!-- Snowman: built by scripts/build-pet.mjs from pets/brrrnie/src and pets/brrrnie/pet.json. CC0-1.0 (pets/LICENSE). Edit the sources, not this file. -->
 <animations>
   <header>
     <author>Bellwether</author>
-    <title>Snowman aviator</title>
+    <title>Snowman</title>
     <petname>brrrnie</petname>
     <version>1</version>
     <info>CC0-1.0. Made for Bellwether from a written specification (pets/SPEC.md).</info>

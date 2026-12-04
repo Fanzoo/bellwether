@@ -1,5 +1,5 @@
 {
-  "title": "Snowman aviator",
+  "title": "Snowman",
   "animations": {
     "walk": {"frames": ["walk_01", "walk_02", "walk_03", "walk_04"], "interval": 150, "x": -2, "repeat": "10", "next": {"walk": 100}},
     "run": {"frames": ["run_01", "run_02", "run_03", "run_04"], "interval": 100, "x": -5, "repeat": "12", "next": {"run": 100}},
