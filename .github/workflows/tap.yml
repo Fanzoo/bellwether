@@ -11,9 +11,12 @@ name: tap
 
 on:
   release:
-    # `released`: published as a full release, or a pre-release later made one. A release
-    # published as a pre-release gets no cask (it doesn't reach users; docs/RELEASING.md).
-    types: [released]
+    # `released`: published as a full release, or a pre-release later made one. `published`
+    # too, because publishing a draft through the API (`gh release edit --draft=false`)
+    # didn't send `released` for v1.3.0. A publish from the web page sends both; the second
+    # run finds the branch already pushed and stops. A release published as a pre-release
+    # gets no cask (the job's `if`; it doesn't reach users; docs/RELEASING.md).
+    types: [released, published]
 
 permissions:
   contents: read
@@ -63,6 +66,10 @@ jobs:
           branch="bellwether-$version"
           gh auth setup-git
           gh repo clone "$TAP" tap -- --depth 1
+          if git -C tap ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            echo "the tap already has a branch for bellwether $version"
+            exit 0
+          fi
           mkdir -p tap/Casks
           cp bellwether.rb tap/Casks/bellwether.rb
           cd tap

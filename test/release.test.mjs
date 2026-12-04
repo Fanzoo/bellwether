@@ -117,9 +117,11 @@ describe('the workflows keep secrets where D7 puts them', () => {
     for (const [k, v] of Object.entries(lock.packages)) if (k) assert.match(v.integrity, /^sha512-/, k);
   });
 
-  test('tap.yml: on a full (not pre-) release only, one secret, its own environment', () => {
+  test('tap.yml: on a full (not pre-) release only, published from the page or the API, once, one secret, its own environment', () => {
     const t = code(workflow('tap.yml'));
-    assert.match(head(t), /\non:\n {2}release:\n {4}types: \[released\]\n/);
+    assert.match(head(t), /\non:\n {2}release:\n {4}types: \[released, published\]\n/);
+    // both events can fire for one publish: the second run must stop at the pushed branch
+    assert.match(jobs(t).cask, /ls-remote --exit-code --heads origin "\$branch"[\s\S]*exit 0[\s\S]*git push origin "\$branch"/);
     assert.match(t, /if: startsWith\(github\.event\.release\.tag_name, 'v'\) && !github\.event\.release\.prerelease && !github\.event\.release\.draft\n/);
     assert.doesNotMatch(head(t), /pull_request|push:/);
     const j = jobs(t);
