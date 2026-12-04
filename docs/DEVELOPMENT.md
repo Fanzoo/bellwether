@@ -506,13 +506,13 @@ it back at the next launch. A development build never opens it by itself (it doe
 - loads a pet bundled with the app (Bellwether's own sheep, the default), else one you
   imported with `bellwether pets import` (or the setup window's Import…), each only while
   it matches its pin. `pets.default` in `config.json` names it. An imported pet also needs
-  an `animationMap` entry; the import prints one, and choosing the pet in the setup window
-  writes it for you:
+  an `animationMap` entry; the import prints one, and choosing the pet (the setup
+  window, or `bellwether pets use`) writes it for you:
 
 ```
 bellwether pets import <folder>/esheep64/animations.xml       # pinned in pets.user.lock.json
-# config.json: {"pets": {"default": "esheep64", "animationMap": {"esheep64": {…}}}}
-#   (the animationMap the import prints, or the one in config.example.json)
+bellwether pets list                                           # the pets there are; * marks the one in use
+bellwether pets use esheep64                                   # writes pets.default, and the animationMap if there is none
 bellwether shell start | stop | restart                        # the app's strip
 ```
 
@@ -712,8 +712,12 @@ goose `brah`, the zombie aviator `bryan`, and `bobbin` (a penguin),
 hockey player) and `brook` (a brook trout). Their art is committed under CC0-1.0 in
 `pets/`, as text sources that `scripts/build-pet.mjs` builds into
 `pets/<name>/animations.xml`; `pets/SPEC.md` describes the source form and the design.
-Choose one in the setup window's Pet step, or set `"pets": { "default": "brah" }` (any of
-these names) in config.json. With no `pets.default` in config.json, the strip draws the
+Choose one in the setup window's Pet step or with `bellwether
+pets use brah` (any of these names), or set `"pets": { "default": "brah" }` in config.json.
+The app's strip follows a change within a second. A development build's strip reads the
+checkout's config.json when it starts, and `pets use`
+writes `$BELLWETHER_HOME/config.json`, which that strip doesn't read. With no
+`pets.default` in config.json, the strip draws the
 sheep, from the checkout (a development build) or from the app's Resources, only while it
 matches its pin in `pets.lock.json`. These names (`BUNDLED` in `scripts/build-pet.mjs`)
 can't be used by `pets import`.

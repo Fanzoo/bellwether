@@ -967,6 +967,10 @@ fn privacy_loop(app: tauri::AppHandle, brain: Arc<Brain>, sharing_names: Vec<Str
     let mut synced: Option<(bool, privacy::Kept)> = None;
     let data_dir = app.state::<tray::Switches>().data_dir.clone();
     let mut stamp = privacy::kept_stamp(&data_dir);
+    // config.json and the imported pets' lock, where the pet can be changed here.
+    let pet_files = app.state::<onboarding::Onboarding>().pet_files();
+    let pet_stamps = || pet_files.as_ref().map(|files| files.each_ref().map(|f| std::fs::metadata(f).and_then(|m| m.modified()).ok()));
+    let mut pet_stamp = pet_stamps();
     // The Dock (auto-hide, side): read every 2 s; strips move when it changes, and are
     // checked against their monitor anyway every 10 s (a work area can change too).
     let mut dock = dock::read_prefs();
@@ -1045,6 +1049,12 @@ fn privacy_loop(app: tauri::AppHandle, brain: Arc<Brain>, sharing_names: Vec<Str
                     *k = fresh;
                     brain.update_view(|v| v.show_labels = fresh.show_labels);
                 }
+            }
+            // `bellwether pets use` / `pets import`, or config.json edited by hand, while running.
+            let p = pet_stamps();
+            if p != pet_stamp {
+                pet_stamp = p;
+                onboarding::follow_pet(&app);
             }
         }
         if !sharing_names.is_empty() && now.duration_since(last_poll) >= privacy::SHARING_POLL {

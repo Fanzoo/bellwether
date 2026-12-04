@@ -548,6 +548,46 @@ impl Onboarding {
         serde_json::from_str(&bellwether_core::json::stringify(&merged.merged)).map_err(|e| e.to_string())
     }
 
+    /// The files whose changes change the pet or the pets to choose from: config.json and
+    /// the imported pets' lock. None where the pet can't be changed here.
+    pub fn pet_files(&self) -> Option<[PathBuf; 2]> {
+        let config = self.config_editable().ok()?;
+        Some([config, bellwether_brain::pets::lock_file(&self.ctx.home)])
+    }
+
+    /// config.json names another pet than the strip is drawing (`bellwether pets use`, or
+    /// an edit by hand): the config the strip should use now, with only the pet and its
+    /// behaviour map taken from the file (other `pets` settings still wait for a restart).
+    /// None when the pet is the same, or the file or the pet can't be loaded.
+    pub fn pet_followed(&self, running: &Value) -> Option<Value> {
+        self.config_editable().ok()?;
+        let merged = match bellwether_core::config::load(&self.ctx.home, None) {
+            Ok(c) => c.merged,
+            Err(e) => {
+                log(&format!("warning: config.json changed but can't be read ({}); the pet stays", e.message));
+                return None;
+            }
+        };
+        let fresh: Value = serde_json::from_str(&bellwether_core::json::stringify(&merged)).ok()?;
+        let (name, now) = (pet_of(&fresh), pet_of(running));
+        if name == now {
+            return None;
+        }
+        if !self.pets(running)["list"].as_array().is_some_and(|l| l.iter().any(|p| p["name"] == name && p.get("problem").is_none())) {
+            log(&format!("warning: pets.default is now {name:?}, which can't be loaded; the strip keeps {now} (see `bellwether doctor`)"));
+            return None;
+        }
+        let mut next = if running.is_object() { running.clone() } else { json!({}) };
+        if !next["pets"].is_object() {
+            next["pets"] = json!({});
+        }
+        next["pets"]["default"] = json!(name);
+        if let Some(maps) = fresh.pointer("/pets/animationMap") {
+            next["pets"]["animationMap"] = maps.clone();
+        }
+        Some(next)
+    }
+
     /// D6 step 6's Import…: `pets import` on the file the user chose in the panel.
     pub fn pet_import_file(&self, source: &Path) -> Result<Value, String> {
         if self.ctx.layout != Layout::App {
@@ -633,6 +673,11 @@ pub fn other_handlers(settings: &Lj, port: u16) -> usize {
         .flatten()
         .filter(|h| !installer::is_bellwether_handler(h, port))
         .count()
+}
+
+/// The pet a config names (`pets.default`), or the sheep.
+pub fn pet_of(config: &Value) -> &str {
+    config.pointer("/pets/default").and_then(Value::as_str).unwrap_or(bellwether_brain::pets::DEFAULT_PET)
 }
 
 fn dir_names(dir: &Path) -> Vec<String> {
@@ -945,6 +990,15 @@ fn win_open_dialog(owner: usize) -> Result<Option<PathBuf>, String> {
 #[cfg(not(any(target_os = "macos", windows)))]
 fn choose_pet_file<R: Runtime>(_app: &AppHandle<R>) -> Result<Option<PathBuf>, String> {
     Err("the file panel is for macOS and Windows".into())
+}
+
+/// pets.default changed on disk: the strips reload with the new pet.
+pub fn follow_pet<R: Runtime>(app: &AppHandle<R>) {
+    let running = app.state::<crate::Shared>().config.read().unwrap().clone();
+    let Some(next) = app.state::<Onboarding>().pet_followed(&running) else { return };
+    log(&format!("config.json changed: pets.default is now {}", pet_of(&next)));
+    *app.state::<crate::Shared>().config.write().unwrap() = next;
+    reload_strips(app);
 }
 
 /// Reloads every strip window so it asks for its pet again.
@@ -1437,6 +1491,31 @@ mod tests {
         let mut ro = ctx(&base, Some(T));
         ro.env_config = Some("/tmp/elsewhere.json".into());
         assert!(Onboarding::new(ro).config_editable().unwrap_err().contains("read only"));
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    /// `bellwether pets use` (or a hand edit) while the strip runs: the pet and its map
+    /// are followed, other `pets` settings are not, and a pet that can't load is ignored.
+    #[test]
+    fn a_pet_changed_on_disk_is_followed() {
+        let base = temp("follow");
+        let mut c = ctx(&base, None);
+        c.layout = Layout::App;
+        c.resources = Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join(".."));
+        let ob = Onboarding::new(c);
+        let file = ob.ctx.home.join("config.json");
+        std::fs::create_dir_all(&ob.ctx.home).unwrap();
+        let running = json!({ "pets": { "scale": 1.5 } });
+        assert_eq!(ob.pet_followed(&running), None, "no config.json: the sheep still");
+        std::fs::write(&file, r#"{"pets":{"default":"brah","scale":3}}"#).unwrap();
+        let next = ob.pet_followed(&running).expect("another pet");
+        assert_eq!(next["pets"], json!({ "default": "brah", "scale": 1.5 }));
+        assert_eq!(ob.pet_followed(&next), None, "the same pet: no reload");
+        for bad in [r#"{"pets":{"default":"nothere"}}"#, "{nope"] {
+            std::fs::write(&file, bad).unwrap();
+            assert_eq!(ob.pet_followed(&next), None, "{bad}");
+        }
+        assert!(ob.pet_files().is_some_and(|f| f[0] == file));
         let _ = std::fs::remove_dir_all(&base);
     }
 
