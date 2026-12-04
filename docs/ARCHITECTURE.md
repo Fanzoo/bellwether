@@ -221,8 +221,9 @@ In the data folder:
 
 - `hook-token`: the token, readable only by the user.
 - `config.json`: optional; every key has a default. `config.example.json` lists them.
-  The app reads it at start, so a change needs `bellwether shell restart`. When the setup
-  window changes a key (the pet), the rest of the file keeps its lines.
+  The app reads it at start, so a change needs `bellwether shell restart`, except for the
+  pet (below). When Bellwether changes a key (the pet), the rest of the file keeps its
+  lines.
 - `state.json`: Quiet, and per sheep identity its colour, slots and label. The flock
   itself is not saved; it is rebuilt from incoming events.
 - `shell-state.json`: the app's own switches (Hide everything, Show labels, setup done).
@@ -429,6 +430,12 @@ only the parts it uses (`player/pet.mjs`). One pet draws the whole strip.
   `mask-mid`, `mask-light`, fixed magentas). The tinter recolours any pixel in its hue
   window, so the build refuses any other colour that falls inside it. On the built-in
   pets the mask is the flight helmet, so every pet carries the colour in the same place.
+- **Switching.** The setup window and `bellwether pets use` write `pets.default` with the
+  same code (`crates/brain/src/pets.rs`). The window then reloads the strips. The CLI only
+  writes the file: the app looks at `config.json` and `pets.user.lock.json` once a second,
+  takes a changed `pets.default` (and `pets.animationMap`, nothing else) and reloads the
+  strips. A pet it can't load, or a file it can't read, leaves the current pet. A
+  development build, and an app started with `BELLWETHER_CONFIG`, doesn't watch.
 - **Reserved names.** `pets import` refuses the built-in names, compared without case and
   trailing dots or spaces, so an imported file is never mistaken for a built-in pet.
 - **Imports** (`bellwether pets import`, or the setup window's Import…) are checked,

@@ -27,6 +27,7 @@ const USAGE: &str = "usage (the app's built-in CLI; milestones 1, 3, 4 and 5 of 
   bellwether hooks uninstall [--write] [--settings <path>] [--port <old port>]   dry run unless --write
   bellwether doctor [--json] [--e2e] [--settings <path>] [--port <n>]
                                                          check the app, its brain, token, hooks and login items
+  bellwether pets list | use <name>
   bellwether pets import <animations.xml> [--name <name>] [--force]
                                                          import a desktopPet pet file of your own (checked, then pinned)
   bellwether migrate [--from <dir>] [--env <file>] [--settings <path>] [--force] [--write]
