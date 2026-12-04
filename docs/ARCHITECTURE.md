@@ -429,7 +429,8 @@ only the parts it uses (`player/pet.mjs`). One pet draws the whole strip.
 - **The session colour** goes on the pet through three mask tones (`mask-dark`,
   `mask-mid`, `mask-light`, fixed magentas). The tinter recolours any pixel in its hue
   window, so the build refuses any other colour that falls inside it. On the built-in
-  pets the mask is the flight helmet, so every pet carries the colour in the same place.
+  pets the mask is the headgear (a flight helmet, or a hat of the pet's own), so every
+  pet carries the colour on its head.
 - **Switching.** The setup window, the tray's *Pet* submenu and `bellwether pets use`
   write `pets.default` with the same code (`crates/brain/src/pets.rs`). The first two then
   reload the strips. The CLI only writes the file: the app looks at `config.json` and
