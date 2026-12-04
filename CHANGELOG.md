@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Switch pets from the menu bar.** A new *Pet* submenu lists the bundled and imported
+  pets, with a check mark on the one in use. A choice applies at once.
+- **Or from a terminal:** `bellwether pets list` shows the pets there are, and
+  `bellwether pets use <name>` switches to one.
+- **No restart needed.** A running app follows a changed `pets.default` within a second,
+  including an edit by hand. Other `pets` settings still wait for a restart.
+- **The snowman is now titled "Snowman".** Brrrnie wears a top hat, not a flight helmet.
 - **The winter pets really do graze on snow now.** The 1.3.0 notes said they did, but none
   of them set a ground, so they drew grass. Bobbin, Brrrnie, Beti and Barnaby now graze on
   snow, and Boo and Brook on nothing. Your `pets.ground` setting still wins.
