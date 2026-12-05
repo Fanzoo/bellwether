@@ -2,7 +2,9 @@
 //! plan WD6, W6).
 //!
 //! - **Start at login:** two `REG_SZ` values under `HKCU\Software\Microsoft\Windows\
-//!   CurrentVersion\Run`, `Bellwether` (the strip) and `Bellwether Brain` (`… serve`). The
+//!   CurrentVersion\Run`, `Bellwether` (the strip, `Bellwether.exe`) and `Bellwether Brain`
+//!   (`bin\bellwether-brain.exe serve`: a windowless exe whose description, "Bellwether
+//!   brain", is the name Task Manager's Startup apps shows for it). The
 //!   test folder's build writes `Bellwether (test)` and `Bellwether Brain (test)` instead,
 //!   so it never touches an installed app's values (deviation W6-1). Whether the user
 //!   turned one off in Task Manager is read from `…\Explorer\StartupApproved\Run`: first
@@ -50,12 +52,29 @@ pub fn value_name(s: Service, test: bool) -> &'static str {
     }
 }
 
-/// The command a Run value holds: the quoted exe, then ` serve` for the brain.
+/// The brain's own exe in an install: `bin\bellwether-brain.exe`, no window, no console.
+pub const BRAIN_EXE: &str = "bellwether-brain.exe";
+
+/// The brain exe of the install whose GUI exe is `install`.
+/// Built as text, so the Mac's tests see the Windows path a Run value gets.
+pub fn brain_exe_of(install: &Path) -> PathBuf {
+    let s = plain(install).to_string_lossy().into_owned();
+    let dir = s.rfind(['\\', '/']).map_or("", |i| &s[..i]);
+    PathBuf::from(format!("{dir}\\bin\\{BRAIN_EXE}"))
+}
+
+/// This process's install's brain exe, when it is there.
+pub fn brain_exe() -> Option<PathBuf> {
+    install_exe().map(|e| brain_exe_of(&e)).filter(|b| b.is_file())
+}
+
+/// The command a Run value holds, for the install whose GUI exe is `exe`: that exe quoted
+/// for the strip; the brain exe, quoted, then ` serve`, for the brain.
 pub fn command(s: Service, exe: &Path) -> String {
     let exe = plain(exe);
     match s {
         Service::MainApp => format!("\"{}\"", exe.display()),
-        Service::Brain => format!("\"{}\" serve", exe.display()),
+        Service::Brain => format!("\"{}\" serve", brain_exe_of(&exe).display()),
     }
 }
 
@@ -128,12 +147,16 @@ pub fn install_exe() -> Option<PathBuf> {
 }
 
 /// Whether `exe` is an exe of the install whose GUI exe is `ours`: it sits in the same
-/// directory (an update replaces the file in place; a renamed old exe stays beside it).
+/// directory (an update replaces the file in place; a renamed old exe stays beside it), or
+/// it is the brain exe in its `bin\` (or an old one the installer renamed there). The
+/// console CLI in `bin\` is not: a brain started by hand from a terminal is left alone.
 pub fn same_install(exe: &Path, ours: &Path) -> bool {
-    match (exe.parent(), ours.parent()) {
-        (Some(a), Some(b)) => same_path(a, b),
-        _ => false,
+    let (Some(dir), Some(root)) = (exe.parent(), ours.parent()) else { return false };
+    if same_path(dir, root) {
+        return true;
     }
+    let stem = BRAIN_EXE.trim_end_matches(".exe");
+    same_path(dir, &root.join("bin")) && exe.file_name().is_some_and(|n| n.to_string_lossy().to_lowercase().starts_with(stem))
 }
 
 /// The test folder an exe is in: `<dir>` holding `run-test.cmd` (the exe in it, or in its
@@ -441,8 +464,8 @@ mod tests {
     fn the_run_values_name_the_install_and_the_test_folder_has_its_own() {
         let exe = Path::new(r"C:\Users\me\AppData\Local\Bellwether\Bellwether.exe");
         assert_eq!(command(Service::MainApp, exe), r#""C:\Users\me\AppData\Local\Bellwether\Bellwether.exe""#);
-        assert_eq!(command(Service::Brain, exe), r#""C:\Users\me\AppData\Local\Bellwether\Bellwether.exe" serve"#);
-        assert_eq!(command(Service::Brain, Path::new(r"\\?\C:\x\Bellwether.exe")), r#""C:\x\Bellwether.exe" serve"#, "never the \\\\?\\ prefix");
+        assert_eq!(command(Service::Brain, exe), r#""C:\Users\me\AppData\Local\Bellwether\bin\bellwether-brain.exe" serve"#, "the brain exe, so Task Manager says \"Bellwether brain\"");
+        assert_eq!(command(Service::Brain, Path::new(r"\\?\C:\x\Bellwether.exe")), r#""C:\x\bin\bellwether-brain.exe" serve"#, "never the \\\\?\\ prefix");
         assert_eq!((value_name(Service::MainApp, false), value_name(Service::Brain, false)), ("Bellwether", "Bellwether Brain"));
         for s in [Service::MainApp, Service::Brain] {
             assert_ne!(value_name(s, true), value_name(s, false), "the test build never writes the installed app's values");
@@ -483,6 +506,9 @@ mod tests {
         assert!(same_install(Path::new("c:/t/bellwether.old.exe"), Path::new("C:/T/Bellwether.exe")), "an old exe renamed beside the new one");
         assert!(!same_install(Path::new("C:/Other/Bellwether.exe"), Path::new("C:/T/Bellwether.exe")));
         assert!(!same_install(Path::new("C:/T/bin/bellwether.exe"), Path::new("C:/T/Bellwether.exe")), "a brain started by hand from a terminal is left alone");
+        assert!(same_install(Path::new("C:/T/bin/bellwether-brain.exe"), Path::new("C:/T/Bellwether.exe")), "the brain exe that starts at login");
+        assert!(same_install(Path::new("c:/t/BIN/Bellwether-Brain.exe.old"), Path::new("C:/T/Bellwether.exe")), "an old brain exe the installer renamed");
+        assert!(!same_install(Path::new("C:/Other/bin/bellwether-brain.exe"), Path::new("C:/T/Bellwether.exe")));
         assert!(same_path(Path::new(r"C:\T\Home\"), Path::new("c:/t/home")));
     }
 

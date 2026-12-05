@@ -4,6 +4,7 @@ import path from 'node:path';
 import { describe, test } from 'node:test';
 import { AGENT_DIR } from './helpers.mjs';
 import { CONFIG_PATH, PETS, TEST_PORT, cliCmd, readme, runTestCmd, sharingCheckCmd, testConfig } from '../scripts/build-windows-test.mjs';
+import { BIN_EXES, mergePatch, windowsOverlay } from '../scripts/build-windows.mjs';
 
 /**
  * Windows plan W1: the test folder the maintainer runs on his PC (scripts/build-windows-test.mjs)
@@ -117,10 +118,12 @@ describe('the Windows test folder (W1, WD12)', () => {
   test('the test-build feature is only ever turned on by this script', () => {
     const cargo = read('shell', 'src-tauri', 'Cargo.toml');
     assert.match(cargo, /^test-build = \[\]$/m);
-    for (const f of ['scripts/build-app.mjs', 'scripts/release.mjs', '.github/workflows/release.yml', 'shell/src-tauri/tauri.conf.json', 'shell/src-tauri/tauri.dist.conf.json', 'package.json']) {
+    for (const f of ['scripts/build-app.mjs', 'scripts/build-windows.mjs', 'scripts/release.mjs', '.github/workflows/release.yml', 'shell/src-tauri/tauri.conf.json', 'shell/src-tauri/tauri.dist.conf.json', 'shell/src-tauri/tauri.windows.dist.conf.json', 'package.json']) {
       assert.ok(!read(f).includes('test-build'), f);
     }
-    assert.ok(read('scripts', 'build-windows-test.mjs').includes("'--features', 'test-build,console-cli'"));
+    assert.ok(read('scripts', 'build-windows-test.mjs').includes("'--features', 'bellwether-shell/test-build,bellwether-shell/console-cli,bellwether-brain-exe/test-build'"));
+    // The brain exe (W8) only passes the feature on to the shell's library.
+    assert.match(read('shell', 'src-tauri', 'brain-exe', 'Cargo.toml'), /^test-build = \["bellwether-shell\/test-build"\]$/m);
     // The console CLI (W2, WD7) is only built with its feature, so macOS builds are unchanged.
     assert.match(cargo, /\[\[bin\]\]\nname = "bellwether"\npath = "src\/bin\/bellwether\.rs"\nrequired-features = \["console-cli"\]/);
     assert.match(cargo, /^default-run = "bellwether-shell"$/m);
@@ -167,11 +170,84 @@ describe('Windows exe names (W1-11)', () => {
       for (const f of fs.readdirSync(path.join(AGENT_DIR, dir))) if (f.endsWith('.rs')) names.push(`${dir}/${f}`.replace(/\.rs$/, '').split('/').pop());
     }
     assert.ok(names.includes('hook_vectors'), names.join(', '));
-    for (const toml of ['crates/core/Cargo.toml', 'crates/brain/Cargo.toml', 'shell/src-tauri/Cargo.toml']) {
+    for (const toml of ['crates/core/Cargo.toml', 'crates/brain/Cargo.toml', 'shell/src-tauri/Cargo.toml', 'shell/src-tauri/brain-exe/Cargo.toml']) {
       const t = read(...toml.split('/'));
       for (const m of t.matchAll(/^name = "([^"]+)"/gm)) names.push(m[1]);
     }
     const bad = names.filter((n) => banned.test(n));
     assert.deepEqual(bad, [], 'rename these (Windows plan, deviation W1-11)');
+  });
+});
+
+describe('the Windows installer (W8)', () => {
+  const overlay = windowsOverlay();
+  const hooks = read('shell', 'src-tauri', 'windows', 'nsis-hooks.nsh');
+  /** One macro's body from the hooks file. */
+  const macro = (name) => {
+    const at = hooks.indexOf(`!macro ${name}\n`);
+    assert.ok(at >= 0, `no ${name}`);
+    return hooks.slice(at, hooks.indexOf('!macroend', at));
+  };
+
+  test('the overlay is merged as tauri build --config merges it', () => {
+    assert.deepEqual(mergePatch({ a: { b: 1, c: 2 }, d: [1] }, { a: { c: null, e: 3 }, d: [2] }), { a: { b: 1, e: 3 }, d: [2] });
+  });
+
+  test('a per-user NSIS installer of the permanent app, with its pets and both bin\\ exes', () => {
+    assert.equal(overlay.identifier, 'com.fanzootechnology.bellwether');
+    assert.equal(overlay.mainBinaryName, 'Bellwether');
+    assert.deepEqual(overlay.bundle.targets, ['nsis']);
+    assert.equal(overlay.bundle.windows.nsis.installMode, 'currentUser', 'no administrator');
+    assert.equal(overlay.bundle.macOS, undefined);
+    assert.ok(overlay.bundle.icon[0].endsWith('icon.ico'));
+    const targets = Object.values(overlay.bundle.resources).sort();
+    const want = [...PETS.map((p) => `pets/${p}/animations.xml`), ...BIN_EXES.map((e) => `bin/${e}`)].sort();
+    assert.deepEqual(targets, want);
+    for (const from of Object.keys(overlay.bundle.resources)) assert.ok(path.isAbsolute(from), from);
+    assert.ok(fs.existsSync(overlay.bundle.windows.nsis.installerHooks));
+    // The updater feed and key come from the distribution overlay, unchanged.
+    assert.deepEqual(overlay.plugins.updater, JSON.parse(read('shell', 'src-tauri', 'tauri.dist.conf.json')).plugins.updater);
+  });
+
+  test('installing moves a running brain or CLI aside rather than failing on its file', () => {
+    const pre = macro('NSIS_HOOK_PREINSTALL');
+    for (const exe of BIN_EXES) {
+      assert.ok(pre.includes(`Delete "$INSTDIR\\bin\\${exe}.old"`), exe);
+      assert.ok(pre.includes(`Rename "$INSTDIR\\bin\\${exe}" "$INSTDIR\\bin\\${exe}.old"`), exe);
+    }
+  });
+
+  test('uninstalling (never an update) removes the hooks first, then start at login, then PATH', () => {
+    const un = macro('NSIS_HOOK_PREUNINSTALL');
+    assert.match(un, /\$\{If\} \$UpdateMode <> 1\n/);
+    const steps = ['hooks uninstall --write', 'autostart uninstall --write', 'path uninstall --write'].map((c) => un.indexOf(`'"$INSTDIR\\bin\\bellwether.exe" ${c}'`));
+    assert.ok(steps.every((i) => i > 0), JSON.stringify(steps));
+    assert.ok(steps[0] < steps[1] && steps[1] < steps[2]);
+    assert.match(macro('NSIS_HOOK_POSTUNINSTALL'), /\$\{If\} \$UpdateMode <> 1\n/);
+  });
+
+  test('the brain exe is "Bellwether brain" in Task Manager, with no window', () => {
+    const build = read('shell', 'src-tauri', 'brain-exe', 'build.rs');
+    assert.match(build, /res\.set\("FileDescription", "Bellwether brain"\)/);
+    assert.match(read('shell', 'src-tauri', 'brain-exe', 'src', 'main.rs'), /windows_subsystem = "windows"/);
+    assert.match(read('shell', 'src-tauri', 'brain-exe', 'Cargo.toml'), /\[\[bin\]\]\nname = "bellwether-brain"\n/);
+  });
+
+  test('the brain exe links the C runtime statically, as tauri-build does for the app', () => {
+    // tauri-build's empty msvcrt.lib reaches this package's link search path; without
+    // these flags the brain exe links with no C runtime (LNK2001 memmove, strlen, ...).
+    const build = read('shell', 'src-tauri', 'brain-exe', 'build.rs');
+    assert.match(build, /CARGO_CFG_TARGET_ENV"\)\.as_deref\(\) == Ok\("msvc"\)/);
+    for (const lib of ['msvcrt.lib', 'vcruntime.lib', 'libucrt.lib']) assert.ok(build.includes(`"${lib}",`), `/NODEFAULTLIB:${lib}`);
+    assert.ok(build.includes('for lib in ["libcmt.lib", "libvcruntime.lib", "ucrt.lib"]'));
+    assert.ok(build.includes('println!("cargo:rustc-link-arg=/DEFAULTLIB:{lib}")'));
+  });
+
+  test('CI builds it, installs and uninstalls it silently, and uploads it', () => {
+    const win = job(read('.github', 'workflows', 'ci.yml'), 'windows');
+    assert.match(win, /run: node scripts\/build-windows\.mjs\n/);
+    assert.match(win, /-ArgumentList "\/S" -PassThru -Wait/);
+    assert.match(win, /FileDescription/);
+    assert.match(win, /name: bellwether-windows-installer\n/);
   });
 });

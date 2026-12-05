@@ -5,7 +5,7 @@
  *
  *   node scripts/release.mjs version 0.2.0-rc.1
  *        sets the version everywhere it lives (package.json, shell/package.json,
- *        tauri.conf.json, the three Cargo.toml files and their Cargo.lock entries).
+ *        tauri.conf.json, the four Cargo.toml files and their Cargo.lock entries).
  *        Commit it, then tag `v0.2.0-rc.1`.
  *   node scripts/release.mjs check v0.2.0-rc.1
  *        refuses a release whose tag, versions, bundle id, update feed or updater key
@@ -57,9 +57,9 @@ export function isVersion(v) {
 
 /** The files a version lives in, with how to read and write it. */
 const JSON_FILES = ['package.json', 'shell/package.json', 'shell/src-tauri/tauri.conf.json'];
-const CARGO_FILES = ['shell/src-tauri/Cargo.toml', 'crates/brain/Cargo.toml', 'crates/core/Cargo.toml'];
+const CARGO_FILES = ['shell/src-tauri/Cargo.toml', 'shell/src-tauri/brain-exe/Cargo.toml', 'crates/brain/Cargo.toml', 'crates/core/Cargo.toml'];
 const LOCK = 'shell/src-tauri/Cargo.lock';
-const LOCK_PACKAGES = ['bellwether-shell', 'bellwether-brain', 'bellwether-core'];
+const LOCK_PACKAGES = ['bellwether-shell', 'bellwether-brain-exe', 'bellwether-brain', 'bellwether-core'];
 export const CHANGELOG = 'CHANGELOG.md';
 
 function cargoPackageVersion(text) {

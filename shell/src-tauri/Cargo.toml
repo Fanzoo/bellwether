@@ -10,7 +10,7 @@ default-run = "bellwether-shell"
 
 # The brain crates (crates/core, crates/brain) share this workspace and its Cargo.lock.
 [workspace]
-members = [".", "../../crates/core", "../../crates/brain"]
+members = [".", "brain-exe", "../../crates/core", "../../crates/brain"]
 
 [lib]
 name = "bellwether_shell_lib"

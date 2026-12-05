@@ -249,6 +249,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "bellwether-brain-exe"
+version = "1.3.0"
+dependencies = [
+ "bellwether-brain",
+ "bellwether-shell",
+ "tauri-winres",
+]
+
+[[package]]
 name = "bellwether-core"
 version = "1.3.0"
 dependencies = [
