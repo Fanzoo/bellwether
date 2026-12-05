@@ -233,6 +233,16 @@ describe('the Windows installer (W8)', () => {
     assert.match(read('shell', 'src-tauri', 'brain-exe', 'Cargo.toml'), /\[\[bin\]\]\nname = "bellwether-brain"\n/);
   });
 
+  test('the brain exe links the C runtime statically, as tauri-build does for the app', () => {
+    // tauri-build's empty msvcrt.lib reaches this package's link search path; without
+    // these flags the brain exe links with no C runtime (LNK2001 memmove, strlen, ...).
+    const build = read('shell', 'src-tauri', 'brain-exe', 'build.rs');
+    assert.match(build, /CARGO_CFG_TARGET_ENV"\)\.as_deref\(\) == Ok\("msvc"\)/);
+    for (const lib of ['msvcrt.lib', 'vcruntime.lib', 'libucrt.lib']) assert.ok(build.includes(`"${lib}",`), `/NODEFAULTLIB:${lib}`);
+    assert.ok(build.includes('for lib in ["libcmt.lib", "libvcruntime.lib", "ucrt.lib"]'));
+    assert.ok(build.includes('println!("cargo:rustc-link-arg=/DEFAULTLIB:{lib}")'));
+  });
+
   test('CI builds it, installs and uninstalls it silently, and uploads it', () => {
     const win = job(read('.github', 'workflows', 'ci.yml'), 'windows');
     assert.match(win, /run: node scripts\/build-windows\.mjs\n/);
