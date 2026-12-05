@@ -163,7 +163,7 @@ jobs:
         run: cargo check --manifest-path shell/src-tauri/Cargo.toml -p bellwether-core -p bellwether-brain --all-targets --target ${{ matrix.target }}
 
   windows:
-    name: Windows (windows-2025) - workspace check, cargo tests, the test folder
+    name: Windows (windows-2025) - workspace check, cargo tests, the test folder, the installer
     # Pinned, as release.yml pins macos-15 (Windows plan, Stack).
     runs-on: windows-2025
     timeout-minutes: 75
@@ -280,5 +280,42 @@ jobs:
         with:
           name: bellwether-windows-test
           path: shell/src-tauri/target-dev/windows-test/bellwether-windows-test
+          if-no-files-found: error
+          retention-days: 30
+      # W8: the installer, unsigned (#17 signs it). The Tauri CLI comes from shell/'s lockfile.
+      - name: The Tauri CLI
+        run: npm ci --prefix shell
+      - name: The installer (unsigned NSIS, per user; scripts/build-windows.mjs)
+        run: node scripts/build-windows.mjs
+      # Install it silently into the runner's own %LOCALAPPDATA%, check what it put there,
+      # then uninstall silently and check it is gone. The runner is thrown away afterwards.
+      - name: Install and uninstall the installer silently
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $setup = Get-ChildItem "shell/src-tauri/target-dev/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          Write-Output "installer: $($setup.Name), $([math]::Round($setup.Length / 1MB, 1)) MB"
+          $p = Start-Process -FilePath $setup.FullName -ArgumentList "/S" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { Write-Output "::error::the installer exited $($p.ExitCode)"; exit 1 }
+          $dir = Join-Path $env:LOCALAPPDATA "Bellwether"
+          foreach ($f in @("Bellwether.exe", "bin\bellwether.exe", "bin\bellwether-brain.exe", "pets\bellwether\animations.xml", "pets\brook\animations.xml", "uninstall.exe")) {
+            if (-not (Test-Path (Join-Path $dir $f))) { Write-Output "::error::the install has no $f"; exit 1 }
+          }
+          $v = & "$dir\bin\bellwether.exe" version
+          if ($LASTEXITCODE -ne 0 -or $v -notmatch '^bellwether \d+\.\d+\.\d+') { Write-Output "::error::bin\bellwether.exe version: exit $LASTEXITCODE, '$v'"; exit 1 }
+          Write-Output $v
+          $desc = (Get-Item "$dir\bin\bellwether-brain.exe").VersionInfo.FileDescription
+          if ($desc -ne "Bellwether brain") { Write-Output "::error::the brain exe's description is '$desc', not 'Bellwether brain'"; exit 1 }
+          $p = Start-Process -FilePath "$dir\uninstall.exe" -ArgumentList "/S","_?=$dir" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { Write-Output "::error::the uninstaller exited $($p.ExitCode)"; exit 1 }
+          foreach ($f in @("Bellwether.exe", "bin", "pets")) {
+            if (Test-Path (Join-Path $dir $f)) { Write-Output "::error::$f is still there after the uninstall"; exit 1 }
+          }
+          $global:LASTEXITCODE = 0
+      - name: Upload the installer (bellwether-windows-installer.zip)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bellwether-windows-installer
+          path: shell/src-tauri/target-dev/release/bundle/nsis/*-setup.exe
           if-no-files-found: error
           retention-days: 30

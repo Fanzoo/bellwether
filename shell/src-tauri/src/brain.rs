@@ -414,7 +414,7 @@ fn brain_at_login() -> bool {
 /// BELLWETHER_PARENT_PID, so it outlives the strip as the login brain would.
 #[cfg(windows)]
 fn spawn_detached(cfg: &BrainConfig, token: &str, why: &str) {
-    let exe = match std::env::current_exe() {
+    let exe = match brain_exe() {
         Ok(e) => e,
         Err(e) => return log(&format!("error: could not find this executable to start the brain ({e})")),
     };
@@ -505,8 +505,18 @@ pub fn child_command(exe: &std::path::Path, cfg: &BrainConfig, token: &str, pare
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
+/// What runs a brain the strip starts: in a Windows install its brain exe
+/// (`bin\bellwether-brain.exe`, "Bellwether brain" in Task Manager), else this executable.
+fn brain_exe() -> std::io::Result<std::path::PathBuf> {
+    #[cfg(windows)]
+    if let Some(b) = crate::winstart::brain_exe() {
+        return Ok(b);
+    }
+    std::env::current_exe()
+}
+
 fn spawn(brain: &Brain, cfg: &BrainConfig, token: &str) {
-    let exe = match std::env::current_exe() {
+    let exe = match brain_exe() {
         Ok(e) => e,
         Err(e) => {
             log(&format!("error: could not find this executable to start the brain ({e})"));

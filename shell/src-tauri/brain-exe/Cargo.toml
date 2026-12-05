@@ -1,0 +1,27 @@
+[package]
+name = "bellwether-brain-exe"
+version = "1.3.0"
+edition = "2021"
+description = "Bellwether brain"
+license = "MIT"
+publish = false
+
+# `bin\bellwether-brain.exe` on Windows: the brain only, with no window and no console, so
+# what starts at login (and Task Manager's Startup apps) shows "Bellwether brain" beside
+# the strip's "Bellwether". Its own package because tauri-build gives every binary of the
+# shell's package the label "Bellwether". scripts/build-windows.mjs and
+# build-windows-test.mjs build it; macOS builds never ship it.
+[[bin]]
+name = "bellwether-brain"
+path = "src/main.rs"
+
+[features]
+# The Windows test folder's build (scripts/build-windows-test.mjs).
+test-build = ["bellwether-shell/test-build"]
+
+[dependencies]
+bellwether-shell = { path = ".." }
+bellwether-brain = { path = "../../../crates/brain" }
+
+[build-dependencies]
+tauri-winres = "=0.3.6"

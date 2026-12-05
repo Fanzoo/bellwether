@@ -44,6 +44,9 @@ const USAGE: &str = "usage (the app's built-in CLI; milestones 1, 3, 4 and 5 of 
                                                          to Bellwether.app instead of making it here.
                                                          Never writes ~/Library/LaunchAgents (SMAppService)
   bellwether autostart settings                          open System Settings > General > Login Items
+  bellwether path status | install [--write] | uninstall [--write]
+                                                         Windows: the install's bin\\ on your PATH (dry run unless
+                                                         --write); the uninstaller runs `path uninstall --write`
   bellwether version
   bellwether help
 
@@ -137,7 +140,7 @@ fn home_refusal(command: &str, in_bundle: bool, home: Option<std::ffi::OsString>
 }
 
 /// Every command `command_result` knows (the hidden `__` ones aside).
-const KNOWN_COMMANDS: [&str; 15] = ["migrate", "serve", "record", "status", "mute", "unmute", "show", "hide", "replay", "token", "hooks", "pets", "doctor", "shell", "autostart"];
+const KNOWN_COMMANDS: [&str; 16] = ["migrate", "serve", "record", "status", "mute", "unmute", "show", "hide", "replay", "token", "hooks", "pets", "doctor", "shell", "autostart", "path"];
 
 /// One command's outcome: its exit code, or a message for stderr and the exit code.
 fn command_result(command: &str, tail: &[String]) -> CliResult {
@@ -156,6 +159,7 @@ fn command_result(command: &str, tail: &[String]) -> CliResult {
         "doctor" => Ok(doctor(tail)),
         "shell" => shell(tail),
         "autostart" => autostart(tail),
+        "path" => path_command(tail),
         // The conformance harness's hidden commands: only in a build with the
         // `conformance` feature (never a release). Without it they are unknown commands.
         #[cfg(feature = "conformance")]
@@ -210,6 +214,52 @@ fn has(set: &[(String, String)], name: &str) -> bool {
 #[cfg(test)]
 fn value<'a>(set: &'a [(String, String)], name: &str) -> Option<&'a str> {
     set.iter().find(|(k, _)| k == name).map(|(_, v)| v.as_str())
+}
+
+// --- path (Windows) -------------------------------------------------------------------
+
+/// `bellwether path`: the setup window's command-line step (winpath.rs) from a terminal, and
+/// what the Windows uninstaller runs to take the install's `bin\` off the user's PATH.
+fn path_command(args: &[String]) -> CliResult {
+    let (words, set) = flags(args, &["write"], &[])?;
+    let sub = words.first().map(String::as_str).unwrap_or("status");
+    if words.len() > 1 {
+        return Err(bad(format!("unexpected argument {:?}", words[1])));
+    }
+    if !matches!(sub, "status" | "install" | "uninstall") {
+        return Err(bad(format!("unknown path command {sub:?} (status, install, uninstall)")));
+    }
+    if sub == "status" && has(&set, "write") {
+        return Err(bad("--write is for install and uninstall"));
+    }
+    path_run(sub, has(&set, "write"))
+}
+
+#[cfg(not(windows))]
+fn path_run(_sub: &str, _write: bool) -> CliResult {
+    Err(("`bellwether path` is for Windows. On macOS the Homebrew cask, or the setup window's command-line step, puts `bellwether` on your PATH".into(), exit::NOT_RUNNING))
+}
+
+#[cfg(windows)]
+fn path_run(sub: &str, write: bool) -> CliResult {
+    let state = crate::winpath::state_here();
+    let word = state["state"].as_str().unwrap_or("unavailable");
+    if word == "unavailable" {
+        return Err((state["detail"].as_str().unwrap_or(crate::winstart::NOT_AN_INSTALL).to_string(), exit::NOT_RUNNING));
+    }
+    let dir = state["path"].as_str().unwrap_or("");
+    let on = word == "installed";
+    match (sub, write) {
+        ("status", _) => println!("{dir}: {}", if on { "on your PATH" } else { "not on your PATH" }),
+        ("install", false) if !on => println!("{} Add --write to do it.", state["change"].as_str().unwrap_or("")),
+        ("uninstall", false) if on => println!("{} Add --write to do it.", state["change"].as_str().unwrap_or("")),
+        (_, false) => println!("{dir} is {} your PATH; nothing to change", if on { "already on" } else { "not on" }),
+        (_, true) => {
+            let out = crate::winpath::apply(sub == "uninstall").map_err(|e| (e, exit::UNEXPECTED))?;
+            println!("{}", out["detail"].as_str().unwrap_or(""));
+        }
+    }
+    Ok(exit::OK)
 }
 
 // --- autostart -----------------------------------------------------------------------
@@ -1356,6 +1406,11 @@ mod tests {
         assert!(matches!(command_result("__nope", &[]), Ok(exit::UNEXPECTED) | Err((_, exit::UNEXPECTED))));
         assert_eq!(command_result("autostart", &s(&["install", "--nope"])).unwrap_err().1, exit::BAD_CONFIG);
         assert_eq!(command_result("autostart", &s(&["sideways"])).unwrap_err().1, exit::BAD_CONFIG);
+        assert_eq!(command_result("path", &s(&["sideways"])).unwrap_err().1, exit::BAD_CONFIG);
+        assert_eq!(command_result("path", &s(&["status", "--write"])).unwrap_err().1, exit::BAD_CONFIG);
+        assert_eq!(command_result("path", &s(&["install", "extra"])).unwrap_err().1, exit::BAD_CONFIG);
+        #[cfg(not(windows))]
+        assert_eq!(command_result("path", &s(&["uninstall", "--write"])).unwrap_err().1, exit::NOT_RUNNING, "Windows only");
         assert_eq!(run(&s(&["bellwether", "version"])), exit::OK);
         // Outside Bellwether.app (this test binary), the strip commands refuse: exit 2,
         // nothing started or stopped.
