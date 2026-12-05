@@ -136,15 +136,15 @@ describe('the workflows keep secrets where D7 puts them', () => {
 describe('scripts/release.mjs', () => {
   test('the version is the same everywhere it lives', () => {
     const v = versions();
-    // The three JSON files, the three Cargo.toml files and the three Cargo.lock entries.
-    assert.equal(Object.keys(v).length, 9);
+    // The three JSON files, the four Cargo.toml files and the four Cargo.lock entries.
+    assert.equal(Object.keys(v).length, 11);
     assert.equal(new Set(Object.values(v)).size, 1, JSON.stringify(v));
     assert.ok(isVersion(Object.values(v)[0]));
   });
 
   test('`version` changes only the version strings, in every file', () => {
     const root = tempDir();
-    const files = ['package.json', 'shell/package.json', 'shell/src-tauri/tauri.conf.json', 'shell/src-tauri/Cargo.toml', 'crates/brain/Cargo.toml', 'crates/core/Cargo.toml', 'shell/src-tauri/Cargo.lock', 'shell/src-tauri/tauri.dist.conf.json'];
+    const files = ['package.json', 'shell/package.json', 'shell/src-tauri/tauri.conf.json', 'shell/src-tauri/Cargo.toml', 'shell/src-tauri/brain-exe/Cargo.toml', 'crates/brain/Cargo.toml', 'crates/core/Cargo.toml', 'shell/src-tauri/Cargo.lock', 'shell/src-tauri/tauri.dist.conf.json'];
     for (const f of files) {
       fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
       fs.copyFileSync(path.join(AGENT_DIR, f), path.join(root, f));
@@ -186,7 +186,7 @@ describe('scripts/release.mjs', () => {
 
   test('a full release needs its CHANGELOG.md section; a pre-release does not (milestone 11)', () => {
     const root = tempDir();
-    for (const f of ['package.json', 'shell/package.json', 'shell/src-tauri/tauri.conf.json', 'shell/src-tauri/Cargo.toml', 'crates/brain/Cargo.toml', 'crates/core/Cargo.toml', 'shell/src-tauri/Cargo.lock', 'shell/src-tauri/tauri.dist.conf.json']) {
+    for (const f of ['package.json', 'shell/package.json', 'shell/src-tauri/tauri.conf.json', 'shell/src-tauri/Cargo.toml', 'shell/src-tauri/brain-exe/Cargo.toml', 'crates/brain/Cargo.toml', 'crates/core/Cargo.toml', 'shell/src-tauri/Cargo.lock', 'shell/src-tauri/tauri.dist.conf.json']) {
       fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
       fs.copyFileSync(path.join(AGENT_DIR, f), path.join(root, f));
     }

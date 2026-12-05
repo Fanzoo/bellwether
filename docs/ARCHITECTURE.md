@@ -140,8 +140,10 @@ both tokens, so sessions that haven't reread their settings don't show errors.
 
 ## Processes
 
-There are two long-lived processes, both from the same executable: the **brain**
-(`serve`) and the **app** (the strips and the tray).
+There are two long-lived processes: the **brain** (`serve`) and the **app** (the strips
+and the tray). On macOS both run the same executable. A Windows install runs the brain
+from its own windowless exe, `bin\bellwether-brain.exe`, so Task Manager can tell the two
+apart.
 
 The brain is its own process so that it keeps answering hooks while the strip is quit,
 hidden or has crashed. A webview hang must never take `/hook` down. The tray's Quit quits
@@ -182,7 +184,8 @@ The rules every OS follows:
 
 - **Start at login** is two `REG_SZ` values under
   `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` (`winstart.rs`): `Bellwether` (the
-  app) and `Bellwether Brain` (the exe with `serve`). No admin is needed, and both show in
+  app) and `Bellwether Brain` (`bin\bellwether-brain.exe serve`, which Task Manager's
+  Startup apps lists as "Bellwether brain"). No admin is needed, and both show in
   Settings > Apps > Startup. Whether the user turned one off there is read from
   `…\Explorer\StartupApproved\Run` (first byte `02` on, `03` off). That layout isn't
   documented by Microsoft, so anything else reads as unknown, never as off. Bellwether
@@ -472,9 +475,16 @@ are hidden by `setup_status`, not removed, so both OSes share the same capabilit
   (`tauri.dist.conf.json`) must never change: macOS ties Accessibility and Automation
   grants to it and the Team ID. Development builds use `local.bellwether`, so they never
   share grants or login items with the installed app.
-- **Windows** is meant to ship as a per-user NSIS installer (no admin) whose uninstaller
-  removes the hooks, the Run values and the PATH entry, signed with Authenticode and
-  listed on winget. See issues #16, #17 and #18.
+- **Windows** ships as a per-user NSIS installer (no admin), built by
+  `scripts/build-windows.mjs` from `tauri.dist.conf.json` plus
+  `tauri.windows.dist.conf.json`. It installs into `%LOCALAPPDATA%\Bellwether`:
+  `Bellwether.exe`, `bin\bellwether.exe` (the console CLI), `bin\bellwether-brain.exe`
+  and `pets\`. Its own steps are in `shell/src-tauri/windows/nsis-hooks.nsh`. Installing
+  over a running brain or CLI renames their exes aside (Windows allows renaming a running
+  exe, not replacing it). Uninstalling, but not updating, runs `hooks uninstall`,
+  `autostart uninstall` and `path uninstall` first, so no hook is left waiting for a
+  brain that is gone. The user's files in `%APPDATA%\Bellwether` stay, as on macOS.
+  Signing (Authenticode) and winget are issues #17 and #18.
 - How releases are cut is in [RELEASING.md](RELEASING.md).
 
 ## One codebase, two OSes

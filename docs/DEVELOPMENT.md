@@ -733,8 +733,9 @@ node scripts/build-pet.mjs review bellwether --out /tmp/review   # the review sh
 
 ## Windows
 
-The same code builds for Windows (`cfg(windows)` seams; see docs/ARCHITECTURE.md). There
-is no Windows installer build yet, so Windows is run and checked from the test folder.
+The same code builds for Windows (`cfg(windows)` seams; see docs/ARCHITECTURE.md).
+Day-to-day checks use the test folder, which never touches an installed Bellwether. The
+installer is for checking install, update and uninstall.
 
 - **On a Windows PC:** clone with `git config --global core.autocrlf false` first (the
   fixtures and pinned pets are compared byte for byte), then install the Visual Studio
@@ -755,7 +756,8 @@ is no Windows installer build yet, so Windows is run and checked from the test f
 - **The test folder** (`node scripts/build-windows-test.mjs`, in
   `shell/src-tauri/target-dev/windows-test/bellwether-windows-test/`, and CI's
   `bellwether-windows-test` artifact): an unsigned `Bellwether.exe` built with
-  `--features test-build`, `bin\bellwether.exe` (`--features console-cli`), `run-test.cmd`
+  `--features test-build`, `bin\bellwether.exe` (`--features console-cli`),
+  `bin\bellwether-brain.exe` (the brain with no window), `run-test.cmd`
   (the demo, `--sessions` for real sessions, `--dump-desktop`), `cli.cmd` (the CLI with the
   folder's home and port), `config.json` on port 47491, the bundled pets and a README.
   Both `.cmd` files set a scratch home beside themselves. For real sessions, run
@@ -763,6 +765,13 @@ is no Windows installer build yet, so Windows is run and checked from the test f
   `hooks install|uninstall` without `--settings` and port 47417, and its start at login
   uses its own Run values ("Bellwether (test)"), so it never touches the installed app's
   `%APPDATA%\Bellwether`, `%USERPROFILE%\.claude` or port.
+- **The installer** (`node scripts/build-windows.mjs`, and CI's
+  `bellwether-windows-installer` artifact): an unsigned, per-user `-setup.exe` that
+  installs into `%LOCALAPPDATA%\Bellwether` as the real app does: its home is
+  `%APPDATA%\Bellwether`, port 47417, and your own `%USERPROFILE%\.claude\settings.json`
+  when you install the hooks. Use it on a PC where that is what you want, or a VM.
+  Uninstall it from Settings > Apps; that removes its hooks, its start-at-login entries
+  and its PATH entry. CI installs and uninstalls it silently on the runner.
 - **Debugging flags** (every OS): `--demo --demo-monitors` (the demo flock on a strip on
   every monitor), `--heartbeat` (each page logs a heartbeat every 10 s and the shell logs a
   silence of 25 s, to catch WebView2 throttling), and, in development and test builds
@@ -791,6 +800,7 @@ with `node scripts/third-party.mjs` after changing a dependency (offline;
 | `node scripts/third-party.mjs [--check]` | Regenerates THIRD-PARTY.md |
 | `node scripts/health-gap.mjs --port P --seconds S` | Measures the brain's longest gap in answering `/health` (across an update) |
 | `node scripts/build-windows-test.mjs [--xwin]` | The Windows test folder (below); `--xwin` cross-builds it on a Mac |
+| `node scripts/build-windows.mjs [--xwin]` | The Windows installer, unsigned (below) |
 
 ## Tests
 
