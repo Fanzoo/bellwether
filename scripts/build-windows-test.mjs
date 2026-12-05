@@ -14,6 +14,8 @@
  *   Bellwether.exe   the unsigned release-profile exe with `--features test-build` (it
  *                    answers --dump-desktop; a release never does)
  *   bin\bellwether.exe   the console CLI (W2, WD7; `--features console-cli`), the same build
+ *   bin\bellwether-brain.exe   the brain with no window (W8): what starts at login, and
+ *                    what the strip starts; "Bellwether brain" in Task Manager
  *   run-test.cmd     the only way to start the strip: a scratch home beside it, the test
  *                    port, and `--demo`, or `--sessions` (W2: real Claude Code sessions,
  *                    with the strip's own brain), so it never reads or writes
@@ -279,12 +281,12 @@ function parse(argv) {
 
 function build(o) {
   const manifest = path.join(TAURI_DIR, 'Cargo.toml');
-  const args = ['build', '--release', '--locked', '--manifest-path', manifest, '--features', 'test-build,console-cli'];
+  const args = ['build', '--release', '--locked', '--manifest-path', manifest, '-p', 'bellwether-shell', '-p', 'bellwether-brain-exe', '--features', 'bellwether-shell/test-build,bellwether-shell/console-cli,bellwether-brain-exe/test-build'];
   const [cmd, full] = o.xwin ? ['cargo', ['xwin', ...args, '--target', TRIPLE]] : ['cargo', args];
   process.stdout.write(`$ ${cmd} ${full.join(' ')}\n`);
   execFileSync(cmd, full, { stdio: 'inherit', cwd: AGENT });
   const dir = path.join(TARGET_DEV, ...(o.xwin ? [TRIPLE] : []), 'release');
-  const exes = { app: path.join(dir, 'bellwether-shell.exe'), cli: path.join(dir, 'bellwether.exe') };
+  const exes = { app: path.join(dir, 'bellwether-shell.exe'), cli: path.join(dir, 'bellwether.exe'), brain: path.join(dir, 'bellwether-brain.exe') };
   for (const exe of Object.values(exes)) if (!fs.existsSync(exe)) fail(`${exe} is missing after the build`);
   return exes;
 }
@@ -294,6 +296,7 @@ function assemble(exes, out) {
   fs.mkdirSync(path.join(out, 'bin'), { recursive: true });
   fs.copyFileSync(exes.app, path.join(out, 'Bellwether.exe'));
   fs.copyFileSync(exes.cli, path.join(out, 'bin', 'bellwether.exe'));
+  fs.copyFileSync(exes.brain, path.join(out, 'bin', 'bellwether-brain.exe'));
   fs.writeFileSync(path.join(out, 'run-test.cmd'), runTestCmd());
   fs.writeFileSync(path.join(out, 'cli.cmd'), cliCmd());
   fs.writeFileSync(path.join(out, 'sharing-check.cmd'), sharingCheckCmd());
