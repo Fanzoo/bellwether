@@ -45,9 +45,6 @@ const USAGE: &str = "usage (the app's built-in CLI; milestones 1, 3, 4 and 5 of 
                                                          to Bellwether.app instead of making it here.
                                                          Never writes ~/Library/LaunchAgents (SMAppService)
   bellwether autostart settings                          open System Settings > General > Login Items
-  bellwether path status | install [--write] | uninstall [--write]
-                                                         Windows: the install's bin\\ on your PATH (dry run unless
-                                                         --write); the uninstaller runs `path uninstall --write`
   bellwether version
   bellwether help
 
@@ -55,11 +52,26 @@ The app's files: ~/Library/Application Support/Bellwether/ (BELLWETHER_HOME over
 Exit codes: 0 ok, 2 not installed or not running, 3 bad config or token, 1 unexpected.
 ";
 
+/// Windows only, so macOS's help stays as it was.
+const PATH_USAGE: &str = "  bellwether path status | install [--write] | uninstall [--write]
+                                                         the install's bin\\ on your PATH (dry run unless --write);
+                                                         the uninstaller runs `path uninstall --write`
+";
+
+/// The help text: USAGE, with `bellwether path` before `version` on Windows.
+fn usage() -> String {
+    if cfg!(windows) {
+        USAGE.replacen("  bellwether version\n", &format!("{PATH_USAGE}  bellwether version\n"), 1)
+    } else {
+        USAGE.to_string()
+    }
+}
+
 /// `args` is the whole argv. Returns the exit code.
 pub fn run(args: &[String]) -> i32 {
     let rest: Vec<String> = args.iter().skip(1).cloned().collect();
     let Some(command) = rest.first().map(String::as_str) else {
-        print!("{USAGE}");
+        print!("{}", usage());
         return exit::OK;
     };
     if let Some(code) = refused_without_home(command) {
@@ -147,7 +159,7 @@ const KNOWN_COMMANDS: [&str; 16] = ["migrate", "serve", "record", "status", "mut
 fn command_result(command: &str, tail: &[String]) -> CliResult {
     match command {
         "help" | "--help" | "-h" => {
-            print!("{USAGE}");
+            print!("{}", usage());
             Ok(exit::OK)
         }
         "version" | "--version" => {
@@ -165,7 +177,7 @@ fn command_result(command: &str, tail: &[String]) -> CliResult {
         // `conformance` feature (never a release). Without it they are unknown commands.
         #[cfg(feature = "conformance")]
         hidden if hidden.starts_with("__") => Ok(crate::conformance::run(hidden, tail)),
-        _ => Err((format!("unknown command {command:?}.\n\n{USAGE}"), exit::UNEXPECTED)),
+        _ => Err((format!("unknown command {command:?}.\n\n{}", usage()), exit::UNEXPECTED)),
     }
 }
 
@@ -1395,6 +1407,14 @@ mod tests {
         // So does main.rs, before `serve`.
         let main = include_str!("main.rs");
         assert!(main.contains("Mode::Serve => std::process::exit(bellwether_shell_lib::cli::refused_without_home(\"serve\").unwrap_or_else(|| bellwether_brain::cli::run(\"serve\", &args[2..]))),"), "main.rs serves without the check");
+    }
+
+    /// `bellwether path` is Windows-only: listed in the help there, not on macOS.
+    #[test]
+    fn the_path_command_is_in_the_help_only_on_windows() {
+        assert!(USAGE.contains("  bellwether version\n") && !USAGE.contains("bellwether path"));
+        assert_eq!(usage().contains("  bellwether path status | install [--write] | uninstall [--write]\n"), cfg!(windows));
+        assert_eq!(usage().len() > USAGE.len(), cfg!(windows));
     }
 
     #[test]

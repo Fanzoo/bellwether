@@ -24,6 +24,19 @@
   ${EndIf}
 !macroend
 
+; Tauri checks for a running Bellwether.exe only after the step above. If the install stops
+; there (Cancel on "Bellwether is running", or the app can't be closed), or anywhere later,
+; the old exes are put back, so the install that was there still works: its CLI, its brain's
+; start-at-login entry and its uninstaller all need bin\bellwether*.exe.
+Function .onInstFailed
+  ${IfNot} ${FileExists} "$INSTDIR\bin\bellwether.exe"
+    Rename "$INSTDIR\bin\bellwether.exe.old" "$INSTDIR\bin\bellwether.exe"
+  ${EndIf}
+  ${IfNot} ${FileExists} "$INSTDIR\bin\bellwether-brain.exe"
+    Rename "$INSTDIR\bin\bellwether-brain.exe.old" "$INSTDIR\bin\bellwether-brain.exe"
+  ${EndIf}
+FunctionEnd
+
 !macro NSIS_HOOK_PREUNINSTALL
   ; Only when Bellwether is being removed, not when an update replaces it ($UpdateMode).
   ${If} $UpdateMode <> 1
