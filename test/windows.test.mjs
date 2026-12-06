@@ -217,6 +217,16 @@ describe('the Windows installer (W8)', () => {
     }
   });
 
+  test('an install that stops after that (Cancel on "Bellwether is running") puts the old exes back', () => {
+    // Tauri checks for a running Bellwether.exe after NSIS_HOOK_PREINSTALL; Abort there
+    // calls .onInstFailed.
+    const hooks = read('shell', 'src-tauri', 'windows', 'nsis-hooks.nsh');
+    const failed = hooks.split('Function .onInstFailed\n')[1]?.split('FunctionEnd')[0] ?? '';
+    for (const exe of BIN_EXES) {
+      assert.ok(failed.includes(`\${IfNot} \${FileExists} "$INSTDIR\\bin\\${exe}"\n    Rename "$INSTDIR\\bin\\${exe}.old" "$INSTDIR\\bin\\${exe}"`), exe);
+    }
+  });
+
   test('uninstalling (never an update) removes the hooks first, then start at login, then PATH', () => {
     const un = macro('NSIS_HOOK_PREUNINSTALL');
     assert.match(un, /\$\{If\} \$UpdateMode <> 1\n/);
@@ -248,6 +258,11 @@ describe('the Windows installer (W8)', () => {
     assert.match(win, /run: node scripts\/build-windows\.mjs\n/);
     assert.match(win, /-ArgumentList "\/S" -PassThru -Wait/);
     assert.match(win, /FileDescription/);
+    // The uninstaller's own steps are checked: start at login and PATH set up first, gone after.
+    const step = win.split('name: Install and uninstall the installer silently')[1].split('\n      - ')[0];
+    const order = ['autostart install --write', 'path install --write', '-FilePath "$dir\\uninstall.exe"', "Run value '$name' is still there", 'still on the user\'s PATH after the uninstall'].map((t) => step.indexOf(t));
+    assert.ok(order.every((i, k) => i > 0 && (k === 0 || i > order[k - 1])), JSON.stringify(order));
+    assert.doesNotMatch(step, /hooks install/, 'never the runner\'s own settings.json');
     assert.match(win, /name: bellwether-windows-installer\n/);
   });
 });

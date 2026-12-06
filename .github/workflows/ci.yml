@@ -306,11 +306,31 @@ jobs:
           Write-Output $v
           $desc = (Get-Item "$dir\bin\bellwether-brain.exe").VersionInfo.FileDescription
           if ($desc -ne "Bellwether brain") { Write-Output "::error::the brain exe's description is '$desc', not 'Bellwether brain'"; exit 1 }
+          # What the uninstaller must take away again: both start-at-login entries (they need
+          # a token in the install's home) and bin\ on PATH. Hooks are left out: installing
+          # them would write the runner's own ~/.claude/settings.json.
+          $bin = Join-Path $dir "bin"
+          $run = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
+          & "$bin\bellwether.exe" token init
+          if ($LASTEXITCODE -ne 0) { Write-Output "::error::token init exited $LASTEXITCODE"; exit 1 }
+          & "$bin\bellwether.exe" autostart install --write
+          if ($LASTEXITCODE -ne 0) { Write-Output "::error::autostart install exited $LASTEXITCODE"; exit 1 }
+          & "$bin\bellwether.exe" path install --write
+          if ($LASTEXITCODE -ne 0) { Write-Output "::error::path install exited $LASTEXITCODE"; exit 1 }
+          $brainRun = (Get-ItemProperty $run)."Bellwether Brain"
+          if ($brainRun -notlike "`"*\Bellwether\bin\bellwether-brain.exe`" serve") { Write-Output "::error::the brain's Run value is '$brainRun'"; exit 1 }
+          if (-not (Get-ItemProperty $run)."Bellwether") { Write-Output "::error::no Run value for the strip"; exit 1 }
+          $onPath = { @((Get-ItemProperty "HKCU:\Environment").Path -split ";" | Where-Object { $_.TrimEnd("\") -like "*\Bellwether\bin" }).Count -gt 0 }
+          if (-not (& $onPath)) { Write-Output "::error::bin\ isn't on the user's PATH"; exit 1 }
           $p = Start-Process -FilePath "$dir\uninstall.exe" -ArgumentList "/S","_?=$dir" -PassThru -Wait
           if ($p.ExitCode -ne 0) { Write-Output "::error::the uninstaller exited $($p.ExitCode)"; exit 1 }
           foreach ($f in @("Bellwether.exe", "bin", "pets")) {
             if (Test-Path (Join-Path $dir $f)) { Write-Output "::error::$f is still there after the uninstall"; exit 1 }
           }
+          foreach ($name in @("Bellwether", "Bellwether Brain")) {
+            if ($null -ne (Get-ItemProperty $run).$name) { Write-Output "::error::the Run value '$name' is still there after the uninstall"; exit 1 }
+          }
+          if (& $onPath) { Write-Output "::error::bin\ is still on the user's PATH after the uninstall"; exit 1 }
           $global:LASTEXITCODE = 0
       - name: Upload the installer (bellwether-windows-installer.zip)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
