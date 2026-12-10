@@ -40,6 +40,12 @@ FunctionEnd
 !macro NSIS_HOOK_PREUNINSTALL
   ; Only when Bellwether is being removed, not when an update replaces it ($UpdateMode).
   ${If} $UpdateMode <> 1
+    ; First a note of what is set up, in the app's data folder (reinstall.json). An upgrade
+    ; run by hand uninstalls this way too (Tauri's "Uninstall before installing", which is
+    ; the default), and so can an uninstall that stops halfway: the install that follows,
+    ; or .onUninstFailed below, puts back what the note lists (within 15 minutes).
+    nsExec::ExecToLog '"$INSTDIR\bin\bellwether.exe" reinstall save'
+    Pop $0
     ; The hooks first: left in Claude Code's settings with no brain to answer, every tool
     ; call would wait for one. A backup of the settings file is kept beside it.
     DetailPrint "Removing Bellwether's hooks from Claude Code's settings"
@@ -55,6 +61,23 @@ FunctionEnd
     Pop $0
   ${EndIf}
 !macroend
+
+!macro NSIS_HOOK_POSTINSTALL
+  ; After an upgrade that uninstalled first: the hooks, start at login and PATH it took
+  ; away, from its note. Nothing without a recent note. An update through the app
+  ; (/UPDATE) took nothing away.
+  ${If} $UpdateMode <> 1
+    nsExec::ExecToLog '"$INSTDIR\bin\bellwether.exe" reinstall restore'
+    Pop $0
+  ${EndIf}
+!macroend
+
+; The uninstall stopped after the steps above (Cancel on "Bellwether is running", or the app
+; couldn't be closed): Bellwether is still installed, so what they took away goes back.
+Function un.onUninstFailed
+  nsExec::ExecToLog '"$INSTDIR\bin\bellwether.exe" reinstall restore'
+  Pop $0
+FunctionEnd
 
 !macro NSIS_HOOK_POSTUNINSTALL
   ${If} $UpdateMode <> 1

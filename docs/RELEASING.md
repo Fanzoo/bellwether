@@ -256,3 +256,40 @@ rm -rf $KD
 - A `latest.json` whose `version` differs from the version the archive was signed for is
   refused ("The update was signed for version …"), and so is an archive the signature
   doesn't match ("The signature verification failed"); the app keeps running unchanged.
+
+### On Windows
+
+The same check on a PC, with a debug installer (`build-windows.mjs --debug`: it reads
+`BELLWETHER_UPDATE_ENDPOINT` and trusts the throwaway key). It installs as the real app
+does, into `%LOCALAPPDATA%\Bellwether` with the real home and port 47417, so use a PC or
+VM where that is what you want. Its exes open a console window. In PowerShell, from a
+scratch worktree (`git worktree add $env:TEMP\bw-src`), not your own checkout:
+
+```
+$KD = "$env:TEMP\bw-keys"; New-Item -ItemType Directory $KD -Force | Out-Null
+shell\node_modules\.bin\tauri signer generate --ci -p test -w $KD\throwaway.key
+node scripts/release.mjs version 0.2.0-rc.1
+node scripts/build-windows.mjs --debug --updater-pubkey $KD\throwaway.key.pub
+# run shell\src-tauri\target-dev\debug\bundle\nsis\Bellwether_0.2.0-rc.1_x64-setup.exe and set it up
+node scripts/release.mjs version 0.2.0-rc.2
+node scripts/build-windows.mjs --debug --updater-pubkey $KD\throwaway.key.pub
+$env:TAURI_SIGNING_PRIVATE_KEY_PATH = "$KD\throwaway.key"; $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = "test"
+node scripts/release.mjs assets --windows --setup shell\src-tauri\target-dev\debug\bundle\nsis\Bellwether_0.2.0-rc.2_x64-setup.exe `
+  --tag v0.2.0-rc.2 --out $env:TEMP\bw-srv --base-url http://127.0.0.1:47562/
+Start-Process python -ArgumentList "-m", "http.server", "47562", "--bind", "127.0.0.1" -WorkingDirectory $env:TEMP\bw-srv
+Start-Process node -ArgumentList "scripts/health-gap.mjs", "--seconds", "120"
+# quit Bellwether from the tray, then start it with the test feed:
+$env:BELLWETHER_UPDATE_ENDPOINT = "http://127.0.0.1:47562/latest.json"; $env:BELLWETHER_UPDATE_FIRST_CHECK_SEC = "8"
+& "$env:LOCALAPPDATA\Bellwether\Bellwether.exe"
+Remove-Item -Recurse $KD
+```
+
+- The offer is a message box (Yes installs). The installer shows a progress window, the
+  app comes back by itself, and `bellwether version` (or `health-gap`'s last line) says
+  0.2.0-rc.2. `shell.log` has `updates: the brain on port 47417 stopped before the
+  installer runs`.
+- `state.json` in `%APPDATA%\Bellwether` keeps its colours; the hooks, start at login and
+  PATH are as they were.
+- `health-gap.mjs` prints the gap in the brain's answers during the update: record it in
+  the PR.
+- Afterwards, uninstall it from Settings > Apps, stop the server, and remove the worktree.

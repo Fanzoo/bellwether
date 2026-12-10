@@ -709,17 +709,18 @@ pub fn run() {
     // other; a test bundle or a dev strip on another port never hands off to them.
     let mut context = tauri::generate_context!();
     // Updates (plan D7, milestone 9): only a build that may update itself (the Developer ID
-    // app, with the updater configuration of tauri.dist.conf.json) registers the plugin and
-    // gets the tray item. No capability grants an `updater:` permission (updater.rs).
+    // app, or an installed Windows copy, with the updater configuration of
+    // tauri.dist.conf.json) registers the plugin and gets the tray item. No capability grants an `updater:` permission (updater.rs).
     let bundle_id = identity::bundle_id();
     let overrides = login_items::bundle_agent_overrides();
     let updater_off = updater::refusal(&updater::Build {
         layout: settings.layout,
         plugin_config: context.config().plugins.0.get("updater"),
         bundle_id: bundle_id.as_deref(),
-        test_build: overrides.0.is_some() || overrides.1.is_some(),
+        test_build: overrides.0.is_some() || overrides.1.is_some() || winstart::test_build(),
         ad_hoc: bundle_id.as_deref() == Some(identity::PERMANENT_ID) && identity::ad_hoc(),
         test_endpoint: updater::test_endpoint().is_some(),
+        windows_identifier: cfg!(windows).then_some(context.config().identifier.as_str()),
     });
     let updates_on = updater_off.is_none() && !checks_only;
     let (update_policy, policy_warning) = updater::policy(&settings.config);

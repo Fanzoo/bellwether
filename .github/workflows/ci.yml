@@ -140,6 +140,13 @@ jobs:
             --tag "v$version" --out "$RUNNER_TEMP/release" --adhoc-dmg
           rm -rf "$keydir"
           node -e "const j=require(process.argv[1]); if (Object.keys(j.platforms).sort().join() !== 'darwin-aarch64,darwin-x86_64') process.exit(1)" "$RUNNER_TEMP/release/latest.json"
+      - name: Upload the Mac's release files, for the merge check
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files-macos
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 1
 
   cross-check:
     name: cargo check, ${{ matrix.target }}
@@ -331,6 +338,18 @@ jobs:
             if ($null -ne (Get-ItemProperty $run).$name) { Write-Output "::error::the Run value '$name' is still there after the uninstall"; exit 1 }
           }
           if (& $onPath) { Write-Output "::error::bin\ is still on the user's PATH after the uninstall"; exit 1 }
+          # Installed again soon after, as an upgrade by hand that uninstalls first: what the
+          # uninstall took away comes back from its note (reinstall.json), which goes.
+          $note = Join-Path $env:APPDATA "Bellwether\reinstall.json"
+          if (-not (Test-Path $note)) { Write-Output "::error::the uninstall left no reinstall.json"; exit 1 }
+          $p = Start-Process -FilePath $setup.FullName -ArgumentList "/S" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { Write-Output "::error::the second install exited $($p.ExitCode)"; exit 1 }
+          if ((Get-ItemProperty $run)."Bellwether Brain" -notlike "`"*\Bellwether\bin\bellwether-brain.exe`" serve") { Write-Output "::error::the second install didn't put the brain's Run value back"; exit 1 }
+          if (-not (Get-ItemProperty $run)."Bellwether") { Write-Output "::error::the second install didn't put the strip's Run value back"; exit 1 }
+          if (-not (& $onPath)) { Write-Output "::error::the second install didn't put bin\ back on PATH"; exit 1 }
+          if (Test-Path $note) { Write-Output "::error::reinstall.json is still there after the second install"; exit 1 }
+          $p = Start-Process -FilePath "$dir\uninstall.exe" -ArgumentList "/S","_?=$dir" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { Write-Output "::error::the second uninstall exited $($p.ExitCode)"; exit 1 }
           $global:LASTEXITCODE = 0
       - name: Upload the installer (bellwether-windows-installer.zip)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -339,3 +358,50 @@ jobs:
           path: shell/src-tauri/target-dev/release/bundle/nsis/*-setup.exe
           if-no-files-found: error
           retention-days: 30
+      # As the Mac's job: the installer signed for the updater with a key made here and
+      # thrown away, its latest.json and SHA256SUMS.
+      - name: Release files with a throwaway updater key (Windows)
+        run: |
+          set -eu
+          umask 077
+          keydir="$(mktemp -d)"
+          pw="$(openssl rand -hex 16)"
+          shell/node_modules/.bin/tauri signer generate --ci -p "$pw" -w "$keydir/throwaway.key" > /dev/null
+          version="$(node -p "require('./package.json').version")"
+          TAURI_SIGNING_PRIVATE_KEY_PATH="$keydir/throwaway.key" TAURI_SIGNING_PRIVATE_KEY_PASSWORD="$pw" \
+            node scripts/release.mjs assets --windows --setup "shell/src-tauri/target-dev/release/bundle/nsis/Bellwether_${version}_x64-setup.exe" \
+            --tag "v$version" --out "$RUNNER_TEMP/release"
+          rm -rf "$keydir"
+          node -e "const j=require(process.argv[1]); if (Object.keys(j.platforms).join() !== 'windows-x86_64') process.exit(1)" "$RUNNER_TEMP/release/latest.json"
+      - name: Upload the Windows release files, for the merge check
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-files-windows
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 1
+
+  # One release from both: what release.yml publishes once Windows is in it (W9). The
+  # merged latest.json must offer the update to all three platforms.
+  release-merge:
+    name: The merged release files, three platforms in latest.json
+    needs: [bundle, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-files-*
+          path: ${{ runner.temp }}/parts
+      - name: release.mjs merge, then check the feed and the sums
+        run: |
+          set -eu
+          node scripts/release.mjs merge --out "$RUNNER_TEMP/release" "$RUNNER_TEMP/parts/release-files-macos" "$RUNNER_TEMP/parts/release-files-windows"
+          node -e "const j=require(process.argv[1]); if (Object.keys(j.platforms).sort().join() !== 'darwin-aarch64,darwin-x86_64,windows-x86_64') process.exit(1)" "$RUNNER_TEMP/release/latest.json"
+          cd "$RUNNER_TEMP/release" && sha256sum -c SHA256SUMS

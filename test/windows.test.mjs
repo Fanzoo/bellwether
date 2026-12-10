@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
-import { AGENT_DIR } from './helpers.mjs';
+import { spawnSync } from 'node:child_process';
+import { AGENT_DIR, tempDir } from './helpers.mjs';
 import { CONFIG_PATH, PETS, TEST_PORT, cliCmd, readme, runTestCmd, sharingCheckCmd, testConfig } from '../scripts/build-windows-test.mjs';
 import { BIN_EXES, mergePatch, windowsOverlay } from '../scripts/build-windows.mjs';
 
@@ -205,8 +206,21 @@ describe('the Windows installer (W8)', () => {
     assert.deepEqual(targets, want);
     for (const from of Object.keys(overlay.bundle.resources)) assert.ok(path.isAbsolute(from), from);
     assert.ok(fs.existsSync(overlay.bundle.windows.nsis.installerHooks));
-    // The updater feed and key come from the distribution overlay, unchanged.
-    assert.deepEqual(overlay.plugins.updater, JSON.parse(read('shell', 'src-tauri', 'tauri.dist.conf.json')).plugins.updater);
+    // The updater feed and key come from the distribution overlay, unchanged; Windows adds
+    // only its install mode (a progress window, no questions).
+    assert.deepEqual(overlay.plugins.updater, { ...JSON.parse(read('shell', 'src-tauri', 'tauri.dist.conf.json')).plugins.updater, windows: { installMode: 'passive' } });
+  });
+
+  test('a debug test installer can trust a throwaway updater key; a release build only the real one', () => {
+    const dir = tempDir();
+    const pub = path.join(dir, 'throwaway.key.pub');
+    fs.writeFileSync(pub, 'dGhyb3dhd2F5\n');
+    assert.equal(windowsOverlay(undefined, pub).plugins.updater.pubkey, 'dGhyb3dhd2F5');
+    assert.equal(windowsOverlay().plugins.updater.pubkey, JSON.parse(read('shell', 'src-tauri', 'tauri.dist.conf.json')).plugins.updater.pubkey);
+    const r = spawnSync(process.execPath, [path.join(AGENT_DIR, 'scripts', 'build-windows.mjs'), '--updater-pubkey', pub], { encoding: 'utf8' });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /--updater-pubkey is for --debug test builds/);
+    fs.rmSync(dir, { recursive: true, force: true });
   });
 
   test('installing moves a running brain or CLI aside rather than failing on its file', () => {
@@ -230,10 +244,18 @@ describe('the Windows installer (W8)', () => {
   test('uninstalling (never an update) removes the hooks first, then start at login, then PATH', () => {
     const un = macro('NSIS_HOOK_PREUNINSTALL');
     assert.match(un, /\$\{If\} \$UpdateMode <> 1\n/);
-    const steps = ['hooks uninstall --write', 'autostart uninstall --write', 'path uninstall --write'].map((c) => un.indexOf(`'"$INSTDIR\\bin\\bellwether.exe" ${c}'`));
+    const steps = ['reinstall save', 'hooks uninstall --write', 'autostart uninstall --write', 'path uninstall --write'].map((c) => un.indexOf(`'"$INSTDIR\\bin\\bellwether.exe" ${c}'`));
     assert.ok(steps.every((i) => i > 0), JSON.stringify(steps));
-    assert.ok(steps[0] < steps[1] && steps[1] < steps[2]);
+    assert.ok(steps.every((i, k) => k === 0 || i > steps[k - 1]), 'the note first, then hooks, start at login, PATH');
     assert.match(macro('NSIS_HOOK_POSTUNINSTALL'), /\$\{If\} \$UpdateMode <> 1\n/);
+  });
+
+  test('an upgrade by hand that uninstalls first, or an uninstall that stops halfway, puts back what was taken', () => {
+    const post = macro('NSIS_HOOK_POSTINSTALL');
+    assert.match(post, /\$\{If\} \$UpdateMode <> 1\n\s+nsExec::ExecToLog '"\$INSTDIR\\bin\\bellwether\.exe" reinstall restore'/);
+    const hooks = read('shell', 'src-tauri', 'windows', 'nsis-hooks.nsh');
+    const failed = hooks.split('Function un.onUninstFailed\n')[1]?.split('FunctionEnd')[0] ?? '';
+    assert.ok(failed.includes(`nsExec::ExecToLog '"$INSTDIR\\bin\\bellwether.exe" reinstall restore'`));
   });
 
   test('the brain exe is "Bellwether brain" in Task Manager, with no window', () => {
@@ -263,6 +285,9 @@ describe('the Windows installer (W8)', () => {
     const order = ['autostart install --write', 'path install --write', '-FilePath "$dir\\uninstall.exe"', "Run value '$name' is still there", 'still on the user\'s PATH after the uninstall'].map((t) => step.indexOf(t));
     assert.ok(order.every((i, k) => i > 0 && (k === 0 || i > order[k - 1])), JSON.stringify(order));
     assert.doesNotMatch(step, /hooks install/, 'never the runner\'s own settings.json');
+    // And an install soon after puts them back from the uninstall's note (an upgrade by hand).
+    const again = ['the uninstall left no reinstall.json', 'second install exited', "didn't put the brain's Run value back", "didn't put bin\\ back on PATH", 'reinstall.json is still there'].map((t) => step.indexOf(t));
+    assert.ok(again.every((i, k) => i > order.at(-1) && (k === 0 || i > again[k - 1])), JSON.stringify(again));
     assert.match(win, /name: bellwether-windows-installer\n/);
   });
 });

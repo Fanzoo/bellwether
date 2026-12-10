@@ -771,7 +771,11 @@ installer is for checking install, update and uninstall.
   `%APPDATA%\Bellwether`, port 47417, and your own `%USERPROFILE%\.claude\settings.json`
   when you install the hooks. Use it on a PC where that is what you want, or a VM.
   Uninstall it from Settings > Apps; that removes its hooks, its start-at-login entries
-  and its PATH entry. CI installs and uninstalls it silently on the runner.
+  and its PATH entry. Installing a newer one over it by hand puts them back, even when you
+  let it uninstall the old one first (`reinstall.json`, ARCHITECTURE.md). CI installs it
+  silently on the runner, turns on start at login and PATH, uninstalls it, checks they are
+  gone, installs it again and checks they are back. `--debug --updater-pubkey <file.pub>`
+  builds one for testing the updater (docs/RELEASING.md, "Testing the updater locally").
 - **Debugging flags** (every OS): `--demo --demo-monitors` (the demo flock on a strip on
   every monitor), `--heartbeat` (each page logs a heartbeat every 10 s and the shell logs a
   silence of 25 s, to catch WebView2 throttling), and, in development and test builds
@@ -796,11 +800,11 @@ with `node scripts/third-party.mjs` after changing a dependency (offline;
 | `node scripts/fetch-pets.mjs [--data <dir>] [<pet>]` | Downloads the pinned eSheep into `<dir>/pets/` (default `$BELLWETHER_HOME`, else `data/`) and checks its sha256. That art is never committed |
 | `node scripts/build-pet.mjs build\|review\|--check` | Bellwether's own pets, from their sources in `pets/` |
 | `node scripts/build-app.mjs [--adhoc] [--universal] [--notarize] [--test-port P --test-home D]` | Builds (and signs) `Bellwether.app` |
-| `node scripts/release.mjs version\|check\|assets\|cask` | Release steps (docs/RELEASING.md) |
+| `node scripts/release.mjs version\|check\|assets\|merge\|cask` | Release steps (docs/RELEASING.md) |
 | `node scripts/third-party.mjs [--check]` | Regenerates THIRD-PARTY.md |
 | `node scripts/health-gap.mjs --port P --seconds S` | Measures the brain's longest gap in answering `/health` (across an update) |
 | `node scripts/build-windows-test.mjs [--xwin]` | The Windows test folder (below); `--xwin` cross-builds it on a Mac |
-| `node scripts/build-windows.mjs [--xwin]` | The Windows installer, unsigned (below) |
+| `node scripts/build-windows.mjs [--xwin] [--debug --updater-pubkey F]` | The Windows installer, unsigned (below) |
 
 ## Tests
 
@@ -855,7 +859,10 @@ thrown away in the job, and its refusal of `__fixture`), `cross-check` (`cargo c
 of `crates/core` and `crates/brain` for Linux and Windows), and `windows` (on
 `windows-2025`: `cargo check` of the whole workspace, `npm run test:cargo`, the Windows
 test folder, a 25 s smoke run of its demo, and its `--dump-desktop`; the folder is
-uploaded as the `bellwether-windows-test` artifact). The redaction time budgets are
+uploaded as the `bellwether-windows-test` artifact; then the installer, installed and
+uninstalled silently, and its release files with a throwaway key), and `release-merge`
+(`release.mjs merge` of the Mac's and Windows' release files: `latest.json` must offer
+all three platforms). The redaction time budgets are
 written for a developer's Mac and scale with the machine's speed, measured in the same
 process (`machineSlowdown` in `test/helpers.mjs`).
 

@@ -53,15 +53,19 @@ Exit codes: 0 ok, 2 not installed or not running, 3 bad config or token, 1 unexp
 ";
 
 /// Windows only, so macOS's help stays as it was.
-const PATH_USAGE: &str = "  bellwether path status | install [--write] | uninstall [--write]
+const WINDOWS_USAGE: &str = "  bellwether path status | install [--write] | uninstall [--write]
                                                          the install's bin\\ on your PATH (dry run unless --write);
                                                          the uninstaller runs `path uninstall --write`
+  bellwether reinstall save | restore                    the installer's: what is set up (hooks, start at login,
+                                                         PATH) noted before an uninstall, and put back by an
+                                                         install within 15 minutes (an upgrade that uninstalls
+                                                         first, or an uninstall cancelled halfway)
 ";
 
-/// The help text: USAGE, with `bellwether path` before `version` on Windows.
+/// The help text: USAGE, with the Windows commands before `version` on Windows.
 fn usage() -> String {
     if cfg!(windows) {
-        USAGE.replacen("  bellwether version\n", &format!("{PATH_USAGE}  bellwether version\n"), 1)
+        USAGE.replacen("  bellwether version\n", &format!("{WINDOWS_USAGE}  bellwether version\n"), 1)
     } else {
         USAGE.to_string()
     }
@@ -118,6 +122,9 @@ pub fn test_build_refusal(command: &str, tail: &[String], config_port: Option<u1
     let sub = tail.first().map(String::as_str);
     let has = |flag: &str| tail.iter().any(|a| a == flag || a.starts_with(&format!("{flag}=")));
     let edits_settings = matches!((command, sub), ("hooks", Some("install" | "uninstall")) | ("token", Some("rotate")) | ("migrate", _));
+    if command == "reinstall" {
+        return Some("`reinstall` is the installer's, and this test build has no installer: it would edit your own Claude Code settings".into());
+    }
     if edits_settings && !has("--settings") {
         return Some(format!(
             "this test build never edits your own Claude Code settings: give `{command}{}` a scratch copy with --settings <file> (for example: copy %USERPROFILE%\\.claude\\settings.json scratch-settings.json)",
@@ -153,7 +160,7 @@ fn home_refusal(command: &str, in_bundle: bool, home: Option<std::ffi::OsString>
 }
 
 /// Every command `command_result` knows (the hidden `__` ones aside).
-const KNOWN_COMMANDS: [&str; 16] = ["migrate", "serve", "record", "status", "mute", "unmute", "show", "hide", "replay", "token", "hooks", "pets", "doctor", "shell", "autostart", "path"];
+const KNOWN_COMMANDS: [&str; 17] = ["migrate", "serve", "record", "status", "mute", "unmute", "show", "hide", "replay", "token", "hooks", "pets", "doctor", "shell", "autostart", "path", "reinstall"];
 
 /// One command's outcome: its exit code, or a message for stderr and the exit code.
 fn command_result(command: &str, tail: &[String]) -> CliResult {
@@ -173,6 +180,7 @@ fn command_result(command: &str, tail: &[String]) -> CliResult {
         "shell" => shell(tail),
         "autostart" => autostart(tail),
         "path" => path_command(tail),
+        "reinstall" => reinstall_command(tail),
         // The conformance harness's hidden commands: only in a build with the
         // `conformance` feature (never a release). Without it they are unknown commands.
         #[cfg(feature = "conformance")]
@@ -222,6 +230,128 @@ fn flags(args: &[String], booleans: &[&str], values: &[&str]) -> Result<(Vec<Str
 
 fn has(set: &[(String, String)], name: &str) -> bool {
     set.iter().any(|(k, _)| k == name)
+}
+
+// --- reinstall (Windows) --------------------------------------------------------------
+
+/// What `reinstall save` notes in the home, beside config.json.
+#[cfg_attr(not(windows), allow(dead_code))]
+const REINSTALL_NOTE: &str = "reinstall.json";
+/// How long after an uninstall `reinstall restore` puts things back.
+#[cfg_attr(not(windows), allow(dead_code))]
+const REINSTALL_WINDOW_SECS: u64 = 15 * 60;
+
+/// What was set up when an uninstall began.
+#[cfg_attr(not(windows), allow(dead_code))]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct SetUp {
+    hooks: bool,
+    brain: bool,
+    app: bool,
+    path: bool,
+}
+
+#[cfg_attr(not(windows), allow(dead_code))]
+impl SetUp {
+    fn words(&self) -> String {
+        let on: Vec<&str> = [(self.hooks, "hooks"), (self.brain, "the brain at login"), (self.app, "the strip at login"), (self.path, "PATH")].iter().filter(|(on, _)| *on).map(|(_, w)| *w).collect();
+        if on.is_empty() { "nothing".into() } else { on.join(", ") }
+    }
+}
+
+/// The note's text: when, and what was set up.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn reinstall_note(s: SetUp, at_secs: u64) -> String {
+    serde_json::json!({ "at": at_secs, "hooks": s.hooks, "brainAtLogin": s.brain, "stripAtLogin": s.app, "path": s.path }).to_string() + "\n"
+}
+
+/// What to put back from a note read at `now_secs`, or why nothing is.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn reinstall_due(text: &str, now_secs: u64) -> Result<SetUp, String> {
+    let v: serde_json::Value = serde_json::from_str(text).map_err(|_| format!("{REINSTALL_NOTE} can't be read"))?;
+    let at = v["at"].as_u64().ok_or_else(|| format!("{REINSTALL_NOTE} has no time"))?;
+    if now_secs < at || now_secs - at > REINSTALL_WINDOW_SECS {
+        return Err(format!("the uninstall was more than {} minutes ago", REINSTALL_WINDOW_SECS / 60));
+    }
+    let b = |k: &str| v[k].as_bool().unwrap_or(false);
+    Ok(SetUp { hooks: b("hooks"), brain: b("brainAtLogin"), app: b("stripAtLogin"), path: b("path") })
+}
+
+/// `bellwether reinstall save | restore` (Windows): the installer's steps around an
+/// uninstall. `save` (first in the uninstaller) notes what is set up; `restore` (after an
+/// install, and when an uninstall stops halfway) puts it back if the note is under 15
+/// minutes old, then deletes the note. A real uninstall leaves the note behind (or deletes
+/// it with the app's data); a later install finds it too old and changes nothing.
+fn reinstall_command(args: &[String]) -> CliResult {
+    let (words, _) = flags(args, &[], &[])?;
+    match words.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
+        ["save"] => reinstall_run(true),
+        ["restore"] => reinstall_run(false),
+        _ => Err(bad("usage: bellwether reinstall save | restore (the Windows installer runs these)")),
+    }
+}
+
+#[cfg(not(windows))]
+fn reinstall_run(_save: bool) -> CliResult {
+    Err(("`bellwether reinstall` is the Windows installer's".into(), exit::NOT_RUNNING))
+}
+
+#[cfg(windows)]
+fn reinstall_run(save: bool) -> CliResult {
+    let home = bellwether_brain::home::dir();
+    let note = home.join(REINSTALL_NOTE);
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    if save {
+        let port = bellwether_brain::cli::config(&home).map(|c| c.port()).map_err(|e| (e.message, exit::BAD_CONFIG))?;
+        let hooks = bellwether_core::hooks::plan_edit(&bellwether_core::outfile::user_settings(), bellwether_core::hooks::Action::Uninstall, port, "", None).is_ok_and(|p| p.changed);
+        let path = crate::winpath::state_here()["state"] == "installed";
+        let s = SetUp { hooks, brain: login_items::status(Service::Brain) == Status::Enabled, app: login_items::status(Service::MainApp) == Status::Enabled, path };
+        bellwether_core::persist::create_private_dir(&home).map_err(|e| (e.to_string(), exit::UNEXPECTED))?;
+        std::fs::write(&note, reinstall_note(s, now)).map_err(|e| (format!("cannot write {}: {e}", note.display()), exit::UNEXPECTED))?;
+        println!("noted what is set up ({}) in {}", s.words(), note.display());
+        return Ok(exit::OK);
+    }
+    let text = match std::fs::read_to_string(&note) {
+        Ok(t) => t,
+        Err(_) => {
+            println!("no {REINSTALL_NOTE}: nothing to put back");
+            return Ok(exit::OK);
+        }
+    };
+    let _ = std::fs::remove_file(&note);
+    let s = match reinstall_due(&text, now) {
+        Ok(s) => s,
+        Err(why) => {
+            println!("{why}: nothing put back");
+            return Ok(exit::OK);
+        }
+    };
+    println!("putting back what the uninstall took away: {}", s.words());
+    let mut code = exit::OK;
+    if s.hooks && bellwether_brain::cli::run("hooks", &["install".into(), "--write".into()]) != exit::OK {
+        code = exit::UNEXPECTED;
+    }
+    for (svc, on) in [(Service::Brain, s.brain), (Service::MainApp, s.app)] {
+        if on {
+            match login_items::register(svc) {
+                Ok(st) => println!("{}", login_items::advice(svc, st)),
+                Err(e) => {
+                    eprintln!("bellwether: {e}");
+                    code = exit::UNEXPECTED;
+                }
+            }
+        }
+    }
+    if s.path {
+        match crate::winpath::apply(false) {
+            Ok(out) => println!("{}", out["detail"].as_str().unwrap_or("")),
+            Err(e) => {
+                eprintln!("bellwether: {e}");
+                code = exit::UNEXPECTED;
+            }
+        }
+    }
+    Ok(code)
 }
 
 #[cfg(test)]
@@ -1407,6 +1537,28 @@ mod tests {
         // So does main.rs, before `serve`.
         let main = include_str!("main.rs");
         assert!(main.contains("Mode::Serve => std::process::exit(bellwether_shell_lib::cli::refused_without_home(\"serve\").unwrap_or_else(|| bellwether_brain::cli::run(\"serve\", &args[2..]))),"), "main.rs serves without the check");
+    }
+
+    /// The installer's note: put back only within 15 minutes, and only what was set up.
+    #[test]
+    fn reinstall_puts_back_only_what_was_set_up_and_only_soon_after() {
+        let s = SetUp { hooks: true, brain: true, app: false, path: true };
+        let note = reinstall_note(s, 1_000_000);
+        assert_eq!(reinstall_due(&note, 1_000_000 + 60), Ok(s));
+        assert_eq!(reinstall_due(&note, 1_000_000 + REINSTALL_WINDOW_SECS), Ok(s));
+        assert!(reinstall_due(&note, 1_000_000 + REINSTALL_WINDOW_SECS + 1).unwrap_err().contains("more than 15 minutes"));
+        assert!(reinstall_due(&note, 999_000).is_err(), "a note from the future (clock change) is not trusted");
+        assert!(reinstall_due("{nope", 1).is_err());
+        assert!(reinstall_due(r#"{"hooks": true}"#, 1).is_err(), "no time");
+        assert_eq!(reinstall_due(&reinstall_note(SetUp::default(), 5), 5), Ok(SetUp::default()));
+        assert_eq!(SetUp::default().words(), "nothing");
+        assert_eq!(s.words(), "hooks, the brain at login, PATH");
+        // Off Windows it says whose it is; a bad word is a usage error; the test build refuses it.
+        if !cfg!(windows) {
+            assert_eq!(reinstall_command(&["save".to_string()]).unwrap_err().1, exit::NOT_RUNNING);
+        }
+        assert_eq!(reinstall_command(&["again".to_string()]).unwrap_err().1, exit::BAD_CONFIG);
+        assert!(test_build_refusal("reinstall", &["restore".to_string()], Some(47999)).is_some());
     }
 
     /// `bellwether path` is Windows-only: listed in the help there, not on macOS.
