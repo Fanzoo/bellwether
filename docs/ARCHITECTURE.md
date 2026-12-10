@@ -465,11 +465,17 @@ are hidden by `setup_status`, not removed, so both OSes share the same capabilit
 
 - **Updates** use `tauri-plugin-updater`, driven from Rust only: a check 10 s after start
   and then daily (`updates.check: "off"` turns those off), and the tray's *Check for
-  Updates…*. A native dialog asks before installing. The plugin refuses anything not
-  signed with the updater key in `tauri.dist.conf.json`. Development, test and ad-hoc
-  builds never update themselves, and `shell.log` says why.
+  Updates…*. A native dialog asks before installing (NSAlert on macOS, a message box on
+  Windows). The plugin refuses anything not signed with the updater key in
+  `tauri.dist.conf.json`, or signed for another version. Development, test and ad-hoc
+  builds never update themselves, and `shell.log` says why. On macOS the plugin swaps the
+  bundle and the app relaunches. On Windows the app first stops the brain (so it saves
+  `state.json`), then the plugin runs the new installer with a progress window and no
+  questions, and exits; the installer starts the new app, which starts the new brain.
 - **One feed for every platform:** `latest.json` on the latest GitHub release, one entry
-  per platform, all signed with the same updater key.
+  per platform (`darwin-aarch64`, `darwin-x86_64`, `windows-x86_64`), all signed with the
+  same updater key. `release.mjs assets` makes each platform's files and `release.mjs
+  merge` joins them into one release.
 - **macOS:** a universal `Bellwether.app`, signed with Developer ID, hardened runtime,
   notarized, in a stapled DMG, plus a Homebrew cask. The bundle id
   (`tauri.dist.conf.json`) must never change: macOS ties Accessibility and Automation
@@ -483,7 +489,11 @@ are hidden by `setup_status`, not removed, so both OSes share the same capabilit
   over a running brain or CLI renames their exes aside (Windows allows renaming a running
   exe, not replacing it). Uninstalling, but not updating, runs `hooks uninstall`,
   `autostart uninstall` and `path uninstall` first, so no hook is left waiting for a
-  brain that is gone. The user's files in `%APPDATA%\Bellwether` stay, as on macOS.
+  brain that is gone. Before those it notes what was set up (`reinstall save`, into
+  `reinstall.json`): an upgrade run by hand uninstalls the same way (Tauri's default
+  choice), so the install that follows puts back what the note lists (`reinstall
+  restore`), and so does an uninstall that stops halfway. A note older than 15 minutes is
+  ignored. The user's files in `%APPDATA%\Bellwether` stay, as on macOS.
   Signing (Authenticode) and winget are issues #17 and #18.
 - How releases are cut is in [RELEASING.md](RELEASING.md).
 

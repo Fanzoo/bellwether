@@ -14,5 +14,10 @@
         "installerHooks": "windows/nsis-hooks.nsh"
       }
     }
+  },
+  "plugins": {
+    "updater": {
+      "windows": { "installMode": "passive" }
+    }
   }
 }

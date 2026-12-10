@@ -1,21 +1,27 @@
 //! Updates (distribution plan D7, milestone 9): `tauri-plugin-updater`, driven from Rust
 //! only. No capability grants an `updater:` permission, so no webview can reach it.
 //!
-//! - **Who updates.** Only the Developer ID app: inside a bundle whose id is the permanent
-//!   one, not a test build (a bundled test port or home), not signed ad hoc, and built with
-//!   the updater configuration of `tauri.dist.conf.json` (endpoint and public key). A
-//!   repository build, a dev build and an ad-hoc or test bundle never update themselves;
+//! - **Who updates.** Only a release build with the updater configuration of
+//!   `tauri.dist.conf.json` (endpoint and public key). On macOS, the Developer ID app: inside
+//!   a bundle whose id is the permanent one, not a test build (a bundled test port or home),
+//!   not signed ad hoc. On Windows, an installed copy (Bellwether.exe beside
+//!   bin\bellwether.exe) built with the permanent identifier, never the test folder's build.
+//!   A repository build, a dev build and an ad-hoc or test build never update themselves;
 //!   the strip logs why at start (`updates: off (…)`).
 //! - **When.** 10 s after start and every 24 h (maintainer decision 7: check daily and ask),
 //!   unless config.json has `"updates": {"check": "off"}`; and whenever the tray's "Check
 //!   for Updates…" is chosen (that one works with `"off"` too, and says when there is
 //!   nothing new).
-//! - **Asking.** A native alert (NSAlert, on the main thread). Install downloads the
-//!   signed `.app.tar.gz`, checks its minisign signature against the bundled public key
-//!   (the plugin refuses anything else), swaps the bundle and relaunches. The relaunched
-//!   app then restarts this app's own brain agent when its version differs (agent.rs,
-//!   plan D5, deviation 135). Nothing here restarts it before the relaunch: the new
-//!   version's strip does it, with the new version's code.
+//! - **Asking.** A native alert (NSAlert on macOS, a message box on Windows). Install
+//!   downloads the signed `.app.tar.gz` (macOS) or `-setup.exe` (Windows) and checks its
+//!   minisign signature against the bundled public key (the plugin refuses anything else).
+//!   - macOS: the plugin swaps the bundle and the app relaunches. The relaunched app then
+//!     restarts this app's own brain agent when its version differs (agent.rs, plan D5,
+//!     deviation 135).
+//!   - Windows: the brain is stopped first (its tokened stop, so it saves state.json), then
+//!     the plugin starts the installer (`/P /UPDATE /R`: a progress window, no questions)
+//!     and the app exits. The installer starts the new app, which starts the new brain.
+//!   Nothing here starts a brain: the new version's strip does it, with its own code.
 //! - **Tests.** A debug build only (never a release build) reads
 //!   `BELLWETHER_UPDATE_ENDPOINT` (a `latest.json` on a local server; plan's test plan,
 //!   M9), `BELLWETHER_UPDATE_ANSWER` (`install` or `later`, so a scripted test needs no
@@ -74,6 +80,9 @@ pub struct Build<'a> {
     pub ad_hoc: bool,
     /// A debug build with `BELLWETHER_UPDATE_ENDPOINT` set.
     pub test_endpoint: bool,
+    /// Windows: the identifier compiled in (there is no bundle to read one from). None on
+    /// macOS.
+    pub windows_identifier: Option<&'a str>,
 }
 
 /// Why this build doesn't update itself, or None when it does.
@@ -89,6 +98,15 @@ pub fn refusal(b: &Build) -> Option<String> {
         return Some("no updater public key in tauri.dist.conf.json yet (docs/RELEASING.md, one-time setup)".into());
     }
     if b.test_endpoint {
+        return None;
+    }
+    if let Some(id) = b.windows_identifier {
+        if id != crate::identity::PERMANENT_ID {
+            return Some(format!("only the installed release build ({}) updates itself; this is {id}", crate::identity::PERMANENT_ID));
+        }
+        if b.test_build {
+            return Some("the test folder's build never updates itself".into());
+        }
         return None;
     }
     if b.bundle_id != Some(crate::identity::PERMANENT_ID) {
@@ -145,8 +163,6 @@ pub enum Trigger {
     Tray,
 }
 
-// Only macOS asks (NSAlert) until W8 (rfd on Windows).
-#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Answer {
     Install,
@@ -205,6 +221,12 @@ async fn run_check<R: Runtime>(app: &AppHandle<R>, trigger: Trigger) -> bool {
     let current = app.package_info().version.to_string();
     log(&format!("updates: checking ({}; this is {current})", if trigger == Trigger::Tray { "tray" } else { "scheduled" }));
     let mut builder = app.updater_builder().timeout(TIMEOUT);
+    // Windows: the plugin runs this just before it starts the installer and exits.
+    #[cfg(windows)]
+    {
+        let app = app.clone();
+        builder = builder.on_before_exit(move || stop_brain(&app));
+    }
     if let Some(url) = test_endpoint() {
         match url.parse() {
             Ok(u) => match builder.endpoints(vec![u]) {
@@ -277,7 +299,15 @@ fn ask<R: Runtime>(app: &AppHandle<R>, title: &str, info: &str) -> Answer {
         _ => Answer::Later,
     }
 }
-#[cfg(not(target_os = "macos"))]
+#[cfg(windows)]
+fn ask<R: Runtime>(_app: &AppHandle<R>, title: &str, info: &str) -> Answer {
+    if message_box(title, &format!("{info}\n\nInstall it now?"), true) {
+        Answer::Install
+    } else {
+        Answer::Later
+    }
+}
+#[cfg(not(any(target_os = "macos", windows)))]
 fn ask<R: Runtime>(_app: &AppHandle<R>, _title: &str, _info: &str) -> Answer {
     Answer::Later
 }
@@ -292,8 +322,61 @@ fn tell<R: Runtime>(app: &AppHandle<R>, title: &str, info: &str) {
     }
     let _ = alert(app, title, info, &["OK"]);
 }
-#[cfg(not(target_os = "macos"))]
+#[cfg(windows)]
+fn tell<R: Runtime>(_app: &AppHandle<R>, title: &str, info: &str) {
+    if test_answer().is_some() {
+        log(&format!("updates: (scripted run, no message box) {title}"));
+        return;
+    }
+    message_box(title, info, false);
+}
+#[cfg(not(any(target_os = "macos", windows)))]
 fn tell<R: Runtime>(_app: &AppHandle<R>, _title: &str, _info: &str) {}
+
+/// A Windows message box, in front of other windows: Yes and No when `ask`, else OK.
+/// Whether Yes was chosen. It blocks the calling thread (the check's own), not the app.
+#[cfg(windows)]
+fn message_box(title: &str, text: &str, ask: bool) -> bool {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, IDYES, MB_ICONINFORMATION, MB_OK, MB_SETFOREGROUND, MB_TOPMOST, MB_YESNO};
+    let wide = |s: &str| s.encode_utf16().chain(std::iter::once(0)).collect::<Vec<u16>>();
+    let (title, text) = (wide(title), wide(text));
+    let kind = if ask { MB_YESNO } else { MB_OK };
+    let answer = unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), kind | MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST) };
+    answer == IDYES
+}
+
+/// Before the installer runs (Windows): the brain stops, so it saves state.json and its
+/// exe is free. One the strip started is stopped as at quit; one started at login gets
+/// the tokened stop on this app's port. The installer moves a brain that is still running
+/// aside anyway (windows/nsis-hooks.nsh), so a failed stop only costs its last save.
+#[cfg(windows)]
+fn stop_brain<R: Runtime>(app: &AppHandle<R>) {
+    use tauri::Manager;
+    if let Some(brain) = app.try_state::<std::sync::Arc<crate::brain::Brain>>() {
+        if brain.child.lock().unwrap().is_some() {
+            log("updates: stopping the brain the strip started before the installer runs");
+            brain.stop_child();
+            return;
+        }
+    }
+    let Some(switches) = app.try_state::<crate::tray::Switches>() else { return };
+    let tokens = match switches.token.as_deref() {
+        Some(started_with) => crate::brain::stop_tokens(crate::settings::token_now(), started_with),
+        None => crate::settings::token_now().into_iter().collect(),
+    };
+    match crate::brain::send_stop(switches.port, &tokens) {
+        Ok(()) => {
+            // It saves state.json and exits: give it up to 2 s to let go of the port.
+            let at = std::net::SocketAddr::from(([127, 0, 0, 1], switches.port));
+            let deadline = std::time::Instant::now() + Duration::from_secs(2);
+            while std::time::Instant::now() < deadline && std::net::TcpStream::connect_timeout(&at, Duration::from_millis(100)).is_ok() {
+                std::thread::sleep(Duration::from_millis(50));
+            }
+            log(&format!("updates: the brain on port {} stopped before the installer runs", switches.port));
+        }
+        Err(e) => log(&format!("warning: updates: the brain didn't take the stop ({e}); the installer moves it aside")),
+    }
+}
 
 /// An NSAlert on the main thread; the index of the button chosen.
 #[cfg(target_os = "macos")]
@@ -330,7 +413,21 @@ mod tests {
     use serde_json::json;
 
     fn build<'a>(conf: Option<&'a Value>) -> Build<'a> {
-        Build { layout: Layout::App, plugin_config: conf, bundle_id: Some(crate::identity::PERMANENT_ID), test_build: false, ad_hoc: false, test_endpoint: false }
+        Build { layout: Layout::App, plugin_config: conf, bundle_id: Some(crate::identity::PERMANENT_ID), test_build: false, ad_hoc: false, test_endpoint: false, windows_identifier: None }
+    }
+
+    /// Windows has no bundle: an installed copy with the permanent identifier updates; the
+    /// test folder's build and any other identifier don't.
+    #[test]
+    fn on_windows_the_installed_release_build_updates_itself() {
+        let real = json!({"pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk", "endpoints": [ENDPOINT]});
+        let win = |id| Build { bundle_id: None, windows_identifier: Some(id), ..build(Some(&real)) };
+        assert_eq!(refusal(&win(crate::identity::PERMANENT_ID)), None);
+        assert!(refusal(&Build { test_build: true, ..win(crate::identity::PERMANENT_ID) }).unwrap().contains("test folder"));
+        assert!(refusal(&win("com.fanzootechnology.bellwether.dev")).unwrap().contains("this is com.fanzootechnology.bellwether.dev"));
+        // Not an install (no bin\bellwether.exe beside it), or no key: refused as on macOS.
+        assert!(refusal(&Build { layout: Layout::Repository, ..win(crate::identity::PERMANENT_ID) }).unwrap().contains("repository"));
+        assert!(refusal(&Build { windows_identifier: Some(crate::identity::PERMANENT_ID), bundle_id: None, ..build(None) }).unwrap().contains("no updater configuration"));
     }
 
     #[test]
@@ -387,6 +484,11 @@ mod tests {
         assert!(dist["bundle"].get("createUpdaterArtifacts").is_none(), "the updater archive is made after notarization (scripts/release.mjs)");
         let dev: Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
         assert!(dev.get("plugins").is_none());
+        // Windows adds only its install mode, in its own overlay: a progress window and no
+        // questions. Its installer is signed for the updater by scripts/release.mjs too.
+        let win: Value = serde_json::from_str(include_str!("../tauri.windows.dist.conf.json")).unwrap();
+        assert_eq!(win["plugins"], json!({"updater": {"windows": {"installMode": "passive"}}}));
+        assert!(win["bundle"].get("createUpdaterArtifacts").is_none());
     }
 
     /// The test hooks exist in debug builds only: a release build reads none of the

@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 import { AGENT_DIR, tempDir } from './helpers.mjs';
-import { archOf, dmgSha, hasSecretKey, isVersion, latestJson, pubkeyProblem, releaseProblems, renderCask, secretKeyFiles, setVersion, sha256sums, versions } from '../scripts/release.mjs';
+import { archOf, dmgSha, hasSecretKey, isVersion, latestJson, mergeFeeds, pubkeyProblem, releaseProblems, renderCask, secretKeyFiles, setVersion, sha256sums, versions, windowsSetupName } from '../scripts/release.mjs';
+import { spawnSync } from 'node:child_process';
 import { notaryCredentials, updaterKeySet } from '../scripts/build-app.mjs';
 
 /**
@@ -222,6 +223,55 @@ describe('scripts/release.mjs', () => {
     assert.deepEqual(Object.keys(j), ['version', 'notes', 'pub_date', 'platforms']);
     assert.deepEqual(j.platforms['darwin-aarch64'], { signature: 'c2ln', url: 'https://x/B.app.tar.gz' });
     assert.deepEqual(j.platforms['darwin-x86_64'], j.platforms['darwin-aarch64']);
+  });
+
+  test('merge: one latest.json with every platform key, the same version, the first notes (W8)', () => {
+    const mac = JSON.parse(latestJson({ version: '1.4.0', notes: 'mac notes', pubDate: '2026-12-01T00:00:00Z', url: 'https://x/B.app.tar.gz', signature: 'bWFj', platforms: archOf('x86_64 arm64').platforms }));
+    const win = JSON.parse(latestJson({ version: '1.4.0', notes: 'win notes', pubDate: '2026-12-02T00:00:00Z', url: `https://x/${windowsSetupName('1.4.0')}`, signature: 'd2lu', platforms: ['windows-x86_64'] }));
+    const j = JSON.parse(mergeFeeds([mac, win]));
+    assert.deepEqual(Object.keys(j.platforms).sort(), ['darwin-aarch64', 'darwin-x86_64', 'windows-x86_64']);
+    assert.equal(j.notes, 'mac notes');
+    assert.equal(j.pub_date, '2026-12-02T00:00:00Z', 'the newest');
+    assert.deepEqual(j.platforms['windows-x86_64'], { signature: 'd2lu', url: 'https://x/Bellwether_1.4.0_x64-setup.exe' });
+    assert.throws(() => mergeFeeds([mac, { ...win, version: '1.4.1' }]), /versions differ/);
+    assert.throws(() => mergeFeeds([mac, mac]), /darwin-aarch64 is in two/);
+    assert.throws(() => mergeFeeds([mac]), /at least two/);
+  });
+
+  test('merge, end to end: the files of both folders, one feed and one SHA256SUMS over them all', () => {
+    const [a, b, out] = [tempDir(), tempDir(), path.join(tempDir(), 'out')];
+    const feed = (platforms, notes) => latestJson({ version: '1.4.0', notes, pubDate: '2026-12-01T00:00:00Z', url: 'https://x/f', signature: 'c2ln', platforms });
+    fs.writeFileSync(path.join(a, 'Bellwether_1.4.0_universal.dmg'), 'dmg');
+    fs.writeFileSync(path.join(a, 'latest.json'), feed(['darwin-aarch64', 'darwin-x86_64'], 'n'));
+    fs.writeFileSync(path.join(a, 'SHA256SUMS'), 'old');
+    fs.writeFileSync(path.join(b, windowsSetupName('1.4.0')), 'MZexe');
+    fs.writeFileSync(path.join(b, `${windowsSetupName('1.4.0')}.sig`), 'sig');
+    fs.writeFileSync(path.join(b, 'latest.json'), feed(['windows-x86_64'], 'n'));
+    const r = spawnSync(process.execPath, [path.join(AGENT_DIR, 'scripts', 'release.mjs'), 'merge', '--out', out, a, b], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(fs.readdirSync(out).sort(), ['Bellwether_1.4.0_universal.dmg', 'Bellwether_1.4.0_x64-setup.exe', 'Bellwether_1.4.0_x64-setup.exe.sig', 'SHA256SUMS', 'latest.json']);
+    assert.equal(Object.keys(JSON.parse(fs.readFileSync(path.join(out, 'latest.json'), 'utf8')).platforms).length, 3);
+    const sums = fs.readFileSync(path.join(out, 'SHA256SUMS'), 'utf8').trim().split('\n').map((l) => l.split('  ')[1]);
+    assert.deepEqual(sums, ['Bellwether_1.4.0_universal.dmg', 'Bellwether_1.4.0_x64-setup.exe', 'Bellwether_1.4.0_x64-setup.exe.sig', 'latest.json']);
+    const again = spawnSync(process.execPath, [path.join(AGENT_DIR, 'scripts', 'release.mjs'), 'merge', '--out', out, a, b], { encoding: 'utf8' });
+    assert.equal(again.status, 1);
+    assert.match(again.stderr, /isn't empty/);
+    for (const d of [a, b, path.dirname(out)]) fs.rmSync(d, { recursive: true, force: true });
+  });
+
+  test('assets --windows refuses an installer whose name or contents are not the tag\'s, before signing anything', () => {
+    const dir = tempDir();
+    const run = (...a) => spawnSync(process.execPath, [path.join(AGENT_DIR, 'scripts', 'release.mjs'), 'assets', '--windows', ...a], { encoding: 'utf8', env: { PATH: process.env.PATH } });
+    const other = path.join(dir, windowsSetupName('1.3.0'));
+    fs.writeFileSync(other, 'MZ');
+    assert.match(run('--setup', other, '--tag', 'v1.4.0', '--out', dir).stderr, /isn't Bellwether_1\.4\.0_x64-setup\.exe/);
+    const text = path.join(dir, windowsSetupName('1.4.0'));
+    fs.writeFileSync(text, 'not a program');
+    assert.match(run('--setup', text, '--tag', 'v1.4.0', '--out', dir).stderr, /isn't a Windows program/);
+    assert.match(run('--setup', text, '--tag', 'v1.4.0', '--out', dir, '--notarize').stderr, /--notarize is for the Mac's files/);
+    assert.match(run('--tag', 'v1.4.0', '--out', dir).stderr, /--setup is required/);
+    assert.ok(!fs.readdirSync(dir).some((f) => f.endsWith('.sig') || f === 'latest.json'), 'nothing signed or written');
+    fs.rmSync(dir, { recursive: true, force: true });
   });
 
   test('SHA256SUMS is what `shasum -a 256 -c` reads, and the cask takes the DMG line', () => {
